@@ -48,6 +48,7 @@ export default function Motion() {
 
     const nav = document.querySelector(".nav");
     const bar = document.querySelector<HTMLElement>(".nav__progress i");
+    const stats = document.querySelector(".hero .stats");
 
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - innerHeight;
@@ -67,6 +68,13 @@ export default function Motion() {
       root.style.setProperty("--dust-o", dustO.toFixed(3));
 
       nav?.classList.toggle("is-stuck", scrollY > 8);
+      // The floating dock sits over the bottom of the viewport, which on a
+      // laptop-height screen is exactly where the hero stats land, hiding their
+      // labels on first view. Hold the dock back until the stats have cleared
+      // it; on screens tall enough that they never meet, it shows at once.
+      const dockOn =
+        !stats || scrollY > innerHeight || stats.getBoundingClientRect().bottom < innerHeight - 96;
+      nav?.classList.toggle("dock-on", dockOn);
       if (bar) bar.style.transform = `scaleX(${p})`;
       if (revealables.length) sweep();
     };
@@ -98,10 +106,11 @@ export default function Motion() {
       { rootMargin: "-40% 0px -55% 0px" },
     );
 
-    for (const id of ["about", "experience", "projects", "recognition", "contact"]) {
-      const el = document.getElementById(id);
-      if (el) spy.observe(el);
-    }
+    // Watch every section, not only the five in the dock. Watching just those
+    // left the last one passed highlighted while reading a section the dock
+    // does not list — Recognition stayed lit through Skills and Education, and
+    // About stayed lit after scrolling back up to the hero.
+    for (const el of document.querySelectorAll("main > section")) spy.observe(el);
 
     return () => {
       if (failsafe) clearTimeout(failsafe);
