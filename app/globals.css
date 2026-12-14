@@ -1305,6 +1305,27 @@ body:has(dialog.cons[open]) {
     box-shadow: 0 12px 40px -18px rgba(0, 0, 0, .9);
   }
 
+  /* Hidden until Motion.tsx adds .dock-on, so it does not sit over the hero
+     stats on first view. Scripting-gated so a no-JS visitor always has it,
+     and shown on keyboard focus so tabbing to it never lands on nothing. */
+  @media (scripting: enabled) {
+    .nav__list {
+      transition: opacity .3s ease, transform .3s var(--ease);
+    }
+
+    .nav:not(.dock-on) .nav__list:not(:focus-within) {
+      opacity: 0;
+      transform: translate(-50%, 1rem);
+      pointer-events: none;
+    }
+  }
+
+  @media (scripting: enabled) and (prefers-reduced-motion: reduce) {
+    .nav__list {
+      transition: none;
+    }
+  }
+
   .nav__list a {
     display: block;
     padding: .45rem .85rem;

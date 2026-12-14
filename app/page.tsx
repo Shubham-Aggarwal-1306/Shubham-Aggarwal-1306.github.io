@@ -29,6 +29,11 @@ import {
   type Point,
 } from "@/lib/content";
 
+// The timeline chart computes "Present" spans (e.g. "2 yrs 4 mos") on the
+// server. Fully static, that figure froze at the last deploy; revalidating
+// daily keeps it current without making the page dynamic.
+export const revalidate = 86400;
+
 const MONTHS = [
   "Jan", "Feb", "Mar", "Apr", "May", "June",
   "July", "Aug", "Sept", "Oct", "Nov", "Dec",

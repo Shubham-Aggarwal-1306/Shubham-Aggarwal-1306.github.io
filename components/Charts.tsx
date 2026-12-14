@@ -93,13 +93,25 @@ export function Timeline() {
                 <time className="tl__date" dateTime={t.from}>
                   {label(t.from)}
                 </time>
-                <span className="tl__sep">–</span>
-                {t.to ? (
-                  <time className="tl__date" dateTime={t.to}>
-                    {label(t.to)}
-                  </time>
+                {/* A single-month role reads as one date, matching the
+                    detail card below. The two empty cells keep the columns
+                    aligned with the other rows. */}
+                {t.to === t.from ? (
+                  <>
+                    <span className="tl__sep" aria-hidden="true" />
+                    <span className="tl__date" aria-hidden="true" />
+                  </>
                 ) : (
-                  <span className="tl__date">Present</span>
+                  <>
+                    <span className="tl__sep">–</span>
+                    {t.to ? (
+                      <time className="tl__date" dateTime={t.to}>
+                        {label(t.to)}
+                      </time>
+                    ) : (
+                      <span className="tl__date">Present</span>
+                    )}
+                  </>
                 )}
                 <span className="tl__dur" data-count>
                   {duration(months)}
