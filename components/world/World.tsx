@@ -149,15 +149,16 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
         cur(!!hit);
       };
       const act = (cx: number, cy: number, tg: EventTarget | null, slop = 0) => {
-        if (st.zoom < 0.85 || (tg as Element | null)?.closest?.(NOPE)) return;
+        if (st.zoom < 0.85 || (tg as Element | null)?.closest?.(NOPE)) return false;
         const [x, y] = rel(cx, cy);
         const hit = E.pick(x, y, slop);
-        if (!hit) return;
+        if (!hit) return false;
         R.pressed(hit);
         if ((hit.kind === "preset" || hit.kind === "dial") && hit.i !== undefined) radio.tune(hit.i);
         else if (hit.kind === "tune") radio.next();
         else if (hit.kind === "key") radio.send();
         else if (hit.kind === "screen") focusRadioInput();
+        return true;
       };
       // mouse presses come as clicks; a tap is read from the touch itself, so the phone keyboard can open on it
       const onClick = (e: MouseEvent) => {
@@ -174,7 +175,8 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
         st.ts = null;
         if (!t || !s0 || Math.hypot(t.clientX - s0.x, t.clientY - s0.y) > 10 || performance.now() - s0.t > 600) return;
         st.tap = performance.now();
-        act(t.clientX, t.clientY, e.target, 14);
+        // a tap the radio took: no mouse press follows it, which would take the keyboard away from the TX line
+        if (act(t.clientX, t.clientY, e.target, 14) && e.cancelable) e.preventDefault();
       };
       // typing while the radio fills the screen goes into its TX line
       const onKey = (e: KeyboardEvent) => {
