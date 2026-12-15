@@ -27,18 +27,22 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const p = pg.project;
   const title = `${p.name}: ${p.type === "engineering" ? p.role : "design and code"} — ${PERSON.name}`;
   const url = projectHref(p.slug);
+  const image = p.image
+    ? { url: p.image.src, alt: p.image.alt }
+    : { url: "/og.png", width: 1200, height: 630, alt: `${PERSON.name}, ${PERSON.title}` };
   return {
     title,
     description: p.line,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: { "text/markdown": `${url}.md` } },
     openGraph: {
       type: "article",
       title,
       description: p.line,
       url,
-      images: p.image ? [{ url: p.image.src, alt: p.image.alt }] : [{ url: "/og.png", width: 1200, height: 630 }],
+      siteName: PERSON.name,
+      images: [image],
     },
-    twitter: { card: "summary_large_image", title, description: p.line },
+    twitter: { card: "summary_large_image", title, description: p.line, images: [image] },
   };
 }
 
@@ -63,6 +67,7 @@ export default async function ProjectPage({ params }: Params) {
     description: p.line,
     url: `${SITE_URL}${projectHref(p.slug)}`,
     creator: { "@type": "Person", name: PERSON.name, url: `${SITE_URL}/` },
+    ...(p.image ? { image: `${SITE_URL}${p.image.src}` } : {}),
     ...(p.href ? { sameAs: p.href } : {}),
   };
 

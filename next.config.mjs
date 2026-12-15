@@ -2,6 +2,13 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  async rewrites() {
+    return [
+      // Markdown copies of each page for AI agents (ticket 22).
+      { source: "/work/:slug.md", destination: "/md/work/:slug" },
+      { source: "/plain.md", destination: "/index.md" },
+    ];
+  },
 };
 
 export default nextConfig;
