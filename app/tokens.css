@@ -1,0 +1,131 @@
+/* Generated from design/tokens.json by `npm run tokens`. Do not edit by hand. */
+
+:root {
+  /* Colour: raw values, then semantic roles */
+  --night: #0a0a0a;
+  --deck: #131313;
+  --line: #2a2a2a;
+  --stone: #666f69;
+  --haze: #8a948e;
+  --mist: #a8b3ac;
+  --foam: #f2f5f3;
+  --storm: #15803d;
+  --tide: #22c55e;
+  --phosphor: #4ade80;
+  --glint: #86efac;
+  --alarm: #ef4444;
+  --glass: rgba(10, 10, 10, 0.72);
+  --background: var(--night);
+  --surface: var(--deck);
+  --foreground: var(--foam);
+  --muted-foreground: var(--mist);
+  --caption: var(--haze);
+  --primary: var(--phosphor);
+  --primary-foreground: var(--night);
+  --border: var(--line);
+  --input-border: var(--stone);
+  --ring: var(--phosphor);
+  --destructive: var(--alarm);
+  --cursor: var(--glint);
+  --scene-dim: var(--storm);
+  --scene: var(--tide);
+  --scene-lit: var(--phosphor);
+  --scene-peak: var(--glint);
+  --chart-1: var(--glint);
+  --chart-2: var(--phosphor);
+  --chart-3: var(--tide);
+  --chart-4: var(--storm);
+
+  /* Type families: the self-hosted face, then the stack */
+  --font-mono-stack: var(--font-mono), "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-sans-stack: var(--font-sans), "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+
+  /* Type styles */
+  --heading-xl-family: var(--font-mono-stack);
+  --heading-xl-size: 40px;
+  --heading-xl-leading: 44px;
+  --heading-xl-weight: 700;
+  --heading-xl-tracking: -0.01em;
+  --heading-l-family: var(--font-mono-stack);
+  --heading-l-size: 28px;
+  --heading-l-leading: 34px;
+  --heading-l-weight: 700;
+  --heading-m-family: var(--font-mono-stack);
+  --heading-m-size: 20px;
+  --heading-m-leading: 28px;
+  --heading-m-weight: 500;
+  --figure-family: var(--font-mono-stack);
+  --figure-size: 40px;
+  --figure-leading: 44px;
+  --figure-weight: 700;
+  --label-family: var(--font-mono-stack);
+  --label-size: 13px;
+  --label-leading: 18px;
+  --label-weight: 500;
+  --label-tracking: 0.02em;
+  --lede-family: var(--font-sans-stack);
+  --lede-size: 18px;
+  --lede-leading: 30px;
+  --lede-weight: 400;
+  --body-family: var(--font-sans-stack);
+  --body-size: 16px;
+  --body-leading: 26px;
+  --body-weight: 400;
+  --body-strong-family: var(--font-sans-stack);
+  --body-strong-size: 16px;
+  --body-strong-leading: 26px;
+  --body-strong-weight: 600;
+  --small-family: var(--font-sans-stack);
+  --small-size: 14px;
+  --small-leading: 22px;
+  --small-weight: 400;
+  --console-family: var(--font-mono-stack);
+  --console-size: 14px;
+  --console-leading: 22px;
+  --console-weight: 400;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --shell: 1184px;
+
+  /* Radius */
+  --radius-none: 0px;
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Shadow */
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 22px 48px -28px rgba(0, 0, 0, 1);
+  --shadow-focus: 0 0 0 2px #0a0a0a, 0 0 0 4px #4ade80;
+
+  /* Duration */
+  --dur-instant: 120ms;
+  --dur-quick: 240ms;
+  --dur-settle: 600ms;
+  --dur-drift: 1200ms;
+  --dur-blink: 1000ms;
+  --dur-storm: 3200ms;
+
+  /* Easing */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-swell: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-current: linear;
+
+  /* Layers */
+  --z-scene: 0;
+  --z-spray: 1;
+  --z-content: 10;
+  --z-header: 50;
+  --z-storm: 100;
+}

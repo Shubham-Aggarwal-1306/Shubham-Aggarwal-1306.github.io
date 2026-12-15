@@ -13,6 +13,7 @@ import Deck from "@/components/Deck";
 import Console from "@/components/Console";
 import SkillSphere from "@/components/SkillSphere";
 import { PERSON } from "@/lib/site";
+import Mark from "@/components/Mark";
 import {
   HERO_LEAD,
   STATUS,
@@ -208,8 +209,8 @@ export default function Page() {
 
       <header className="nav" id="top">
         <div className="shell nav__inner">
-          <a className="nav__brand" href="#top">
-            <span>SA</span>
+          <a className="nav__brand" href="#top" aria-label="Shubham Aggarwal, back to the top">
+            <Mark lockup cell={4} />
           </a>
           <nav aria-label="Sections">
             <ul className="nav__list">

@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "tokens": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/tokens.ts",
+    "icons": "python3 scripts/icons.py"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
