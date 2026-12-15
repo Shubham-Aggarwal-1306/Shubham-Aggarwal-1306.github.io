@@ -5,6 +5,8 @@ import { expect, test } from "@playwright/test";
 const PAGES = [
   { path: "/", heading: /Shubham/ },
   { path: "/plain", heading: /Shubham/ },
+  { path: "/work/days-of-poker", heading: /Days of Poker/ },
+  { path: "/work/lore-of-toons", heading: /Lore of Toons/ },
 ];
 
 for (const page of PAGES) {
@@ -31,3 +33,13 @@ for (const page of PAGES) {
     expect(errors).toEqual([]);
   });
 }
+
+// An address that isn't on the map shows "Lost at sea" with a way back, and
+// answers 404 (ticket 14).
+test("an unknown address answers 404 with a way back", async ({ page: tab }) => {
+  const res = await tab.goto("/no-such-page");
+  expect(res?.status()).toBe(404);
+  await expect(tab.getByRole("heading", { level: 1 })).toContainText("Lost at sea");
+  await expect(tab.getByText("/no-such-page")).toBeVisible();
+  await expect(tab.getByRole("link", { name: "Back to the rooftop" })).toHaveAttribute("href", "/");
+});

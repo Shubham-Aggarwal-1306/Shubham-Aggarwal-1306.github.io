@@ -4,6 +4,7 @@
 import Link from "next/link";
 import Radio from "@/components/home/Radio";
 import HomeShell from "@/components/home/HomeShell";
+import SiteNav from "@/components/SiteNav";
 import PlainView from "@/components/home/PlainView";
 import type { JumpItem } from "@/components/home/JumpTo";
 import {
@@ -19,6 +20,7 @@ import {
   STATS,
   mailto,
 } from "@/content";
+import { projectHref } from "@/content/projectPage";
 
 const ext = { target: "_blank", rel: "noopener" } as const;
 const resume = CONTACT.links[0];
@@ -40,42 +42,6 @@ const JUMP: JumpItem[] = [
 // the words show straight away.
 const HOLD = `(function(){var h=document.documentElement;h.classList.add("sa-lock");setTimeout(function(){h.classList.remove("sa-lock");var s=document.querySelector(".site.is-storm");if(s)s.classList.remove("is-storm")},6000)})();`;
 const NO_SCRIPT = ".is-live.is-storm .nav,.is-live.is-storm .home{opacity:1!important;pointer-events:auto!important}.skipi{display:none}.typed .tc,.typed .cw{opacity:1!important;animation:none!important}";
-
-function Nav() {
-  return (
-    <nav className="nav nav-live" aria-label="Main">
-      <div className="shell">
-        <a className="brand" href="#top" aria-label={`${PROFILE.name}, home`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/favicon.svg" alt="" width={22} height={22} />
-        </a>
-        <a className="nl" href="#about">
-          About
-        </a>
-        <a className="nl" href="#work">
-          Work
-        </a>
-        <a className="nl" href="#contact">
-          Contact
-        </a>
-        <span className="ctl">
-          <button
-            className="jmp"
-            type="button"
-            data-jump-open=""
-            aria-haspopup="dialog"
-            aria-keyshortcuts="Control+K Meta+K /"
-          >
-            Jump to <kbd>⌘K</kbd>
-          </button>
-        </span>
-        <a className="sa-btn sa-btn-primary" href={mailto()}>
-          Email me
-        </a>
-      </div>
-    </nav>
-  );
-}
 
 /** "02" and "~/impact" above a section's heading. */
 function Kicker({ n, path }: { n?: string; path: string }) {
@@ -110,7 +76,7 @@ export default function Home() {
       <noscript>
         <style>{NO_SCRIPT}</style>
       </noscript>
-    <HomeShell nav={<Nav />} plain={{ slow: <PlainView auto="slow" />, nogl: <PlainView auto="nogl" /> }} jump={JUMP}>
+    <HomeShell nav={<SiteNav base="" jump />} plain={{ slow: <PlainView auto="slow" />, nogl: <PlainView auto="nogl" /> }} jump={JUMP}>
       <header id="top" className="ch hero" data-ch="0">
         <div className="shell">
           <div className="col">
@@ -232,14 +198,12 @@ export default function Home() {
             <h2 className="h-ch">Projects</h2>
             <div className="rows rp">
               {PROJECTS.map((p, i) => {
-                const inner = (
-                  <>
+                // each row opens the project's own page (his words Dec 15 2026: "The idea of one page for each project was right")
+                return (
+                  <Link key={p.slug} className="prow rv" href={projectHref(p.slug)}>
                     <span className="pi">{String(i + 1).padStart(2, "0")}</span>
                     <div>
-                      <span className="pn">
-                        {p.name}
-                        {p.href ? " ↗" : ""}
-                      </span>
+                      <span className="pn">{p.name} →</span>
                       <p className="pl">{p.line}</p>
                       {p.type === "design-and-code" && p.ai && (
                         <p className="pai">Retrieval over webnovel facts · Q&amp;A bot that caches common questions</p>
@@ -250,16 +214,7 @@ export default function Home() {
                       <span className={p.status === "In progress" ? "st is-wip" : "st"}>{p.status}</span>
                       <span>{p.host}</span>
                     </div>
-                  </>
-                );
-                return p.href ? (
-                  <a key={p.slug} className="prow rv" href={p.href} {...ext}>
-                    {inner}
-                  </a>
-                ) : (
-                  <div key={p.slug} className="prow rv">
-                    {inner}
-                  </div>
+                  </Link>
                 );
               })}
             </div>

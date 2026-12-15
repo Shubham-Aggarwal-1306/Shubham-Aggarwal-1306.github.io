@@ -12,6 +12,7 @@ import Scene from "./Scene";
 import JumpTo, { type JumpItem } from "./JumpTo";
 import { land, settle, wanted } from "./land";
 import { WALK_EVENT } from "./WalkButton";
+import { holdPage } from "./hold";
 import type { StormControl } from "@/components/world/World";
 
 type Props = {
@@ -23,8 +24,6 @@ type Props = {
   jump: JumpItem[];
 };
 
-const SCROLL_KEYS = new Set([" ", "Spacebar", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"]);
-const MODIFIERS = new Set(["Shift", "Meta", "Control", "Alt"]);
 
 const walkChosen = () => {
   try {
@@ -67,39 +66,7 @@ export default function HomeShell({ children, nav, plain, jump }: Props) {
 
   // ---- the storm: hold the page still and hidden until it has passed ----
   useEffect(() => {
-    try {
-      if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
-    } catch {}
-    window.scrollTo(0, 0);
-    const html = document.documentElement;
-    html.classList.add("sa-lock");
-    // a wheel, swipe, key or tap during the storm skips it; the page still never moves under it
-    const stop = (e: Event) => {
-      if (e.cancelable) e.preventDefault();
-      skipStorm();
-    };
-    const key = (e: KeyboardEvent) => {
-      const onButton = (e.target as Element | null)?.closest?.("button");
-      if (SCROLL_KEYS.has(e.key) && !onButton) e.preventDefault();
-      if (!MODIFIERS.has(e.key)) skipStorm();
-    };
-    const tap = () => skipStorm();
-    const pin = () => {
-      if (window.scrollY !== 0) window.scrollTo(0, 0);
-    };
-    window.addEventListener("wheel", stop, { passive: false });
-    window.addEventListener("touchmove", stop, { passive: false });
-    window.addEventListener("keydown", key, true);
-    window.addEventListener("pointerdown", tap, true);
-    window.addEventListener("scroll", pin);
-    unlock.current = () => {
-      html.classList.remove("sa-lock");
-      window.removeEventListener("wheel", stop);
-      window.removeEventListener("touchmove", stop);
-      window.removeEventListener("keydown", key, true);
-      window.removeEventListener("pointerdown", tap, true);
-      window.removeEventListener("scroll", pin);
-    };
+    unlock.current = holdPage(skipStorm);
     // if the scene never starts, the page still opens
     failsafe.current = setTimeout(stormEnd, STORM.failsafeMs);
     // a section asked for by a link is landed on once the storm has passed

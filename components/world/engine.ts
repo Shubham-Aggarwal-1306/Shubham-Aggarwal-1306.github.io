@@ -2,6 +2,7 @@
 // brand greens. Ported from the approved canvas (World board, Dec 15 2026).
 import * as THREE from "three";
 import { createCity, type City } from "./city";
+import { createArt, type ArtKey } from "./art";
 import { DIAL_STOPS, type Hit, type RadioKit } from "./radio";
 
 export type Frame = {
@@ -112,8 +113,22 @@ function glyphAtlas(font: string) {
   return tex;
 }
 
-/** Throws when WebGL is not there; the caller shows the light version. */
-export function createEngine(canvas: HTMLCanvasElement, font: string): Engine {
+type Pass = {
+  readonly camera: THREE.PerspectiveCamera;
+  readonly phone: boolean;
+  readonly w: number;
+  readonly h: number;
+  readonly dpr: number;
+  size(w: number, h: number, dpr: number): boolean;
+  /** Draws the scene through the ASCII pass. */
+  draw(scene: THREE.Scene, u: { t: number; sweep: number; rain: number; dim: number; flash: number; exposure: number }): void;
+  /** Draws a scene sharp, over what is on screen. */
+  over(scene: THREE.Scene): void;
+  dispose(): void;
+};
+
+/** The renderer, camera and ASCII pass every world shares. Throws when WebGL is not there. */
+function createPass(canvas: HTMLCanvasElement, font: string): Pass {
   // Ask for the context ourselves first: when it is missing, three would log
   // an error to the console before throwing, and a quiet light version is
   // what the visitor should get.
@@ -130,7 +145,6 @@ export function createEngine(canvas: HTMLCanvasElement, font: string): Engine {
   renderer.setClearColor(0x000000, 1);
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 
-  const city: City = createCity(font);
   const camera = new THREE.PerspectiveCamera(45, 1.6, 0.1, 1400);
   const rt = new THREE.WebGLRenderTarget(64, 64, {
     minFilter: THREE.LinearFilter,
@@ -164,26 +178,23 @@ export function createEngine(canvas: HTMLCanvasElement, font: string): Engine {
   quadScene.add(new THREE.Mesh(quadGeo, post));
   const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-  const ray = new THREE.Raycaster();
-  const ndc = new THREE.Vector2();
-  let W = 1;
-  let H = 1;
-  let DPR = 1;
-  let phone = false;
-
-  return {
-    last: city.last,
-    size(w, h, dpr) {
-      if (w === W && h === H && dpr === DPR) return;
-      W = w;
-      H = h;
-      DPR = dpr;
-      phone = w < 700;
+  const P = {
+    camera,
+    phone: false,
+    w: 1,
+    h: 1,
+    dpr: 1,
+    size(w: number, h: number, dpr: number) {
+      if (w === P.w && h === P.h && dpr === P.dpr) return false;
+      P.w = w;
+      P.h = h;
+      P.dpr = dpr;
+      P.phone = w < 700;
       renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, false);
-      // smaller letters on phones, so the city keeps its detail
-      const cw = phone ? 7 : 8;
-      const chh = phone ? 12 : 14;
+      // smaller letters on phones, so the scene keeps its detail
+      const cw = P.phone ? 7 : 8;
+      const chh = P.phone ? 12 : 14;
       U.uRes.value.set(w * dpr, h * dpr);
       U.uCell.value.set(cw * dpr, chh * dpr);
       const cols = Math.floor(w / cw);
@@ -197,6 +208,55 @@ export function createEngine(canvas: HTMLCanvasElement, font: string): Engine {
           ? Math.min(78, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(fh / 2) / camera.aspect)))
           : 45;
       camera.updateProjectionMatrix();
+      return true;
+    },
+    draw(scene: THREE.Scene, u: { t: number; sweep: number; rain: number; dim: number; flash: number; exposure: number }) {
+      U.uTime.value = u.t;
+      U.uSweep.value = u.sweep;
+      U.uRain.value = u.rain;
+      U.uDim.value = u.dim;
+      U.uFlash.value = u.flash;
+      U.uExp.value = u.exposure;
+      renderer.setRenderTarget(rt);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      renderer.render(quadScene, quadCam);
+    },
+    over(scene: THREE.Scene) {
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(scene, camera);
+      renderer.autoClear = true;
+    },
+    dispose() {
+      glyphs.dispose();
+      rt.dispose();
+      post.dispose();
+      quadGeo.dispose();
+      renderer.dispose();
+    },
+  };
+  return P;
+}
+
+/** The camera sits off centre so the subject is right of the words on wide screens. */
+function offset(P: Pass, off: number) {
+  if (off !== 0) P.camera.setViewOffset(P.w, P.h, off * P.w, 0, P.w, P.h);
+  else P.camera.clearViewOffset();
+}
+
+/** The home page's city. Throws when WebGL is not there; the caller shows the light version. */
+export function createEngine(canvas: HTMLCanvasElement, font: string): Engine {
+  const P = createPass(canvas, font);
+  const city: City = createCity(font);
+  const camera = P.camera;
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+
+  return {
+    last: city.last,
+    size(w, h, dpr) {
+      P.size(w, h, dpr);
     },
     radio: city.radio,
     frame(f) {
@@ -204,35 +264,19 @@ export function createEngine(canvas: HTMLCanvasElement, font: string): Engine {
       if (f.zoom > 0 || f.radio > 0) city.radio.useLayout(camera.aspect < 0.9 ? "tall" : "wide");
       city.pose(camera, f.ch, f.zoom);
       // the subject sits right of the words on wide screens; centred on phones and once the radio is close
-      const off = phone ? 0 : -0.17 * (1 - Math.min(1, f.zoom * 1.4));
-      if (off !== 0) camera.setViewOffset(W, H, off * W, 0, W, H);
-      else camera.clearViewOffset();
+      offset(P, P.phone ? 0 : -0.17 * (1 - Math.min(1, f.zoom * 1.4)));
       city.flash(f.sweep > 0.2 && f.sweep < 1.8 ? (Math.sin(f.t * 7.3) > 0.97 ? 1 : 0) : 0);
-      U.uTime.value = f.t;
-      U.uSweep.value = f.sweep;
-      U.uRain.value = f.rain;
-      U.uDim.value = f.dim;
-      U.uFlash.value = city.flashing;
-      U.uExp.value = city.exposure;
-      renderer.setRenderTarget(rt);
-      renderer.render(city.scene, camera);
-      renderer.setRenderTarget(null);
-      renderer.render(quadScene, quadCam);
+      P.draw(city.scene, { t: f.t, sweep: f.sweep, rain: f.rain, dim: f.dim, flash: city.flashing, exposure: city.exposure });
       // the radio, drawn sharp over the ASCII once the camera is close
       const R = city.radio;
       camera.updateMatrixWorld();
-      R.tick(f, camera, { w: W, dpr: DPR, phone });
-      if (R.fade > 0.01) {
-        renderer.autoClear = false;
-        renderer.clearDepth();
-        renderer.render(R.ov, camera);
-        renderer.autoClear = true;
-      }
+      R.tick(f, camera, { w: P.w, dpr: P.dpr, phone: P.phone });
+      if (R.fade > 0.01) P.over(R.ov);
     },
     pick(x, y) {
       const R = city.radio;
       if (R.fade < 0.5) return null;
-      ray.setFromCamera(ndc.set((x / W) * 2 - 1, -(y / H) * 2 + 1), camera);
+      ray.setFromCamera(ndc.set((x / P.w) * 2 - 1, -(y / P.h) * 2 + 1), camera);
       const h = ray.intersectObjects(R.hits, false)[0];
       if (!h) return null;
       const k = h.object.userData.kind as Hit["kind"];
@@ -247,11 +291,45 @@ export function createEngine(canvas: HTMLCanvasElement, font: string): Engine {
     },
     dispose() {
       city.dispose();
-      glyphs.dispose();
-      rt.dispose();
-      post.dispose();
-      quadGeo.dispose();
-      renderer.dispose();
+      P.dispose();
+    },
+  };
+}
+
+export type ArtFrame = {
+  t: number;
+  /** How far down the page, 0 to 1: the piece turns as the visitor scrolls. */
+  q: number;
+  /** Camera shot, 0 wide, 1 close, 2 high, 3 low side; blended between. */
+  shot: number;
+  sweep: number;
+  rain: number;
+  dim: number;
+};
+
+export type ArtEngine = {
+  size(w: number, h: number, dpr: number): void;
+  frame(f: ArtFrame): void;
+  dispose(): void;
+};
+
+/** One project's art piece, through the same ASCII pass. Throws when WebGL is not there. */
+export function createArtEngine(canvas: HTMLCanvasElement, font: string, key: ArtKey): ArtEngine {
+  const P = createPass(canvas, font);
+  const art = createArt(key);
+  return {
+    size(w, h, dpr) {
+      P.size(w, h, dpr);
+    },
+    frame(f) {
+      art.update(f.t);
+      art.pose(P.camera, f.q, f.shot);
+      offset(P, P.phone ? 0 : -0.19);
+      P.draw(art.scene, { t: f.t, sweep: f.sweep, rain: f.rain, dim: f.dim, flash: 0, exposure: art.exposure });
+    },
+    dispose() {
+      art.dispose();
+      P.dispose();
     },
   };
 }
