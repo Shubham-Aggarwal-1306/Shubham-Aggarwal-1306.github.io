@@ -122,6 +122,8 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
         menu: 0,
       };
       R.set(radio.get());
+      // browser tests read what is under a point of the 3D set (e2e/phone.spec.ts)
+      if (navigator.webdriver) (window as unknown as { __saPick?: Engine["pick"] }).__saPick = (x, y, slop) => E.pick(x, y, slop);
       offRadio = radio.subscribe((s) => R.set(s));
 
       // The radio takes clicks, taps and typing once the camera is close;
@@ -213,9 +215,9 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
           st.h = h;
           if (w > 10 && h > 10) E.size(w, h, dpr);
           st.secs = sections();
-          // on a phone the menu's buttons sit over the top of the radio
+          // on a phone, upright or on its side, the menu's buttons sit over the top of the radio
           const m = document.querySelector<HTMLElement>(".nav .shell");
-          st.menu = m && (w < 700 || w / h < 0.9) ? m.getBoundingClientRect().bottom + 8 : 0;
+          st.menu = m && (w < 700 || h < 560 || w / h < 0.9) ? m.getBoundingClientRect().bottom + 8 : 0;
         }
         if (w < 10 || h < 10) return;
         if (now - st.tsec > 800) {
