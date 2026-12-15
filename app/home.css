@@ -148,7 +148,7 @@ a.prow:hover .pn{color:var(--primary)}
 .con-track{position:relative}
 .is-live .con-track{height:340vh}
 .con-stage{position:relative;display:flex;align-items:center;min-height:900px;padding:160px 0;box-sizing:border-box}
-.is-live .con-stage{position:sticky;top:0;height:100vh;min-height:0;padding:0}
+.is-live .con-stage{position:sticky;top:0;height:100vh;height:100svh;min-height:0;padding:0}
 .con{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:72px;align-items:center}
 .intro{opacity:var(--intro,1)}
 .term-wrap{opacity:var(--con,1);transform:translateY(calc((1 - var(--con,1)) * 24px))}
@@ -158,6 +158,9 @@ a.prow:hover .pn{color:var(--primary)}
 /* the radio as HTML controls: hidden from sight, there for keyboards and screen readers; the 3D set is what shows */
 .radio.is-sr{position:absolute!important;left:0;top:0;width:1px!important;height:1px!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .radio.is-sr input{font-size:16px}
+/* on the live page the hidden TX line sits high on the screen, so a phone opening its keyboard has nothing to scroll to */
+.is-live .term-wrap{transform:none}
+.is-live .radio.is-sr{position:fixed!important;top:22vh;left:50%}
 .r-tag{display:block}
 .term{background:rgba(10,10,10,.9);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;box-shadow:0 40px 90px -40px #000}
 .scr{min-height:200px;padding:20px 20px 12px;font-family:var(--font-mono);font-size:14px;line-height:22px}

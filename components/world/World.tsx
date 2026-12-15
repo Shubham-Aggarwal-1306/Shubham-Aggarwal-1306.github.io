@@ -9,6 +9,7 @@ import { cameraAt, consoleAt, type Section } from "@/lib/sectionMap";
 import { radio } from "@/components/home/radioStore";
 import { createFrameCheck, type LowPowerReason } from "@/lib/lightSwitch";
 import { createEngine, type Engine } from "./engine";
+import { visibleBand } from "@/lib/radioFrame";
 
 export type StormControl = { skip(): void };
 
@@ -115,6 +116,10 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
         hov: false,
         tap: 0,
         ts: null as { x: number; y: number; t: number } | null,
+        // the part of the canvas that shows, eased so the browser's bars sliding in and out don't jolt the radio
+        b0: 0,
+        b1: 1,
+        menu: 0,
       };
       R.set(radio.get());
       offRadio = radio.subscribe((s) => R.set(s));
@@ -141,10 +146,10 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
         R.hover = hit;
         cur(!!hit);
       };
-      const act = (cx: number, cy: number, tg: EventTarget | null) => {
+      const act = (cx: number, cy: number, tg: EventTarget | null, slop = 0) => {
         if (st.zoom < 0.85 || (tg as Element | null)?.closest?.(NOPE)) return;
         const [x, y] = rel(cx, cy);
-        const hit = E.pick(x, y);
+        const hit = E.pick(x, y, slop);
         if (!hit) return;
         R.pressed(hit);
         if ((hit.kind === "preset" || hit.kind === "dial") && hit.i !== undefined) radio.tune(hit.i);
@@ -167,7 +172,7 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
         st.ts = null;
         if (!t || !s0 || Math.hypot(t.clientX - s0.x, t.clientY - s0.y) > 10 || performance.now() - s0.t > 600) return;
         st.tap = performance.now();
-        act(t.clientX, t.clientY, e.target);
+        act(t.clientX, t.clientY, e.target, 14);
       };
       // typing while the radio fills the screen goes into its TX line
       const onKey = (e: KeyboardEvent) => {
@@ -208,6 +213,9 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
           st.h = h;
           if (w > 10 && h > 10) E.size(w, h, dpr);
           st.secs = sections();
+          // on a phone the menu's buttons sit over the top of the radio
+          const m = document.querySelector<HTMLElement>(".nav .shell");
+          st.menu = m && (w < 700 || w / h < 0.9) ? m.getBoundingClientRect().bottom + 8 : 0;
         }
         if (w < 10 || h < 10) return;
         if (now - st.tsec > 800) {
@@ -236,6 +244,20 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
         R.focus.input = !!ae?.hasAttribute("data-radio-in");
         R.focus.key = !!ae?.hasAttribute("data-radio-key");
         if (R.focus.input && zoom < 0.4 && st.zoom < 0.4) ae?.blur();
+        // frame the radio into what shows: under the menu, above the browser's bars and the keyboard
+        const vv = window.visualViewport;
+        const band = visibleBand({
+          canvasTop: el.getBoundingClientRect().top,
+          canvasHeight: h,
+          viewTop: vv ? vv.offsetTop : 0,
+          viewHeight: vv ? vv.height : window.innerHeight,
+          menuBottom: st.menu,
+        });
+        const kb = Math.min(1, dt * 6);
+        st.b0 += (band.top - st.b0) * kb;
+        st.b1 += (band.bottom - st.b1) * kb;
+        // typing with the keyboard up: the screen and the TX line fill what is left
+        const typing = R.focus.input && st.b1 - st.b0 < 0.55;
         if (st.zoom < 0.85 && st.hov) {
           R.hover = null;
           cur(false);
@@ -265,6 +287,7 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
           dim: st.dim,
           zoom: st.zoom,
           radio: ease((st.zoom - 0.6) / 0.3),
+          view: { band: { top: st.b0, bottom: st.b1 }, typing },
         });
       };
       tell("cover");

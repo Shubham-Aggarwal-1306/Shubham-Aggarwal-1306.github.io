@@ -7,6 +7,7 @@
 // ASCII pass from afar, and a sharp one in its own scene, drawn on top once
 // the camera is close, which takes clicks and shows the answers.
 import * as THREE from "three";
+import type { RadioBox } from "@/lib/radioFrame";
 import { OFF_BAND, STATIONS, type RadioState } from "@/lib/radio";
 
 /** A part of the radio under the pointer. */
@@ -18,8 +19,8 @@ export type RadioKit = {
   /** The sharp copy's own scene, drawn over the ASCII. */
   ov: THREE.Scene;
   hits: THREE.Object3D[];
-  /** The layout in use: its width and height in world units. */
-  size(): { W: number; H: number };
+  /** The layout in use: its size in world units, and where its screen and transmit key sit. */
+  size(): RadioBox;
   st: RadioState;
   focus: RadioFocus;
   hover: Hit | null;
@@ -575,7 +576,7 @@ export function createRadioKit(
   const R: RadioKit = {
     ov,
     hits: [],
-    size: () => ({ W: L.W, H: L.H }),
+    size: () => ({ W: L.W, H: L.H, scr: L.scr, key: L.key }),
     st: st0,
     focus: { preset: -1, input: false, key: false },
     hover: null,
