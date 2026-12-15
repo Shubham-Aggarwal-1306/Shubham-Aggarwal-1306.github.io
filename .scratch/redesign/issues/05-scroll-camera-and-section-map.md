@@ -8,6 +8,6 @@
 
 **Blocked by:** Tickets 04.
 
-- [ ] A section map ties scroll position to camera shots, unit tested
-- [ ] Each menu link lands on its section's words
-- [ ] The camera holds still while a section's words are on screen
+- [x] A section map ties scroll position to camera shots, unit tested
+- [x] Each menu link lands on its section's words
+- [x] The camera holds still while a section's words are on screen

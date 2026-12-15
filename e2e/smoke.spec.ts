@@ -2,7 +2,10 @@ import { expect, test } from "@playwright/test";
 
 // Every page loads with its words in place and nothing in the console.
 // New pages join this list as their PR lands.
-const PAGES = [{ path: "/", heading: /Shubham/ }];
+const PAGES = [
+  { path: "/", heading: /Shubham/ },
+  { path: "/plain", heading: /Shubham/ },
+];
 
 for (const page of PAGES) {
   test(`${page.path} loads with no console errors`, async ({ page: tab }) => {

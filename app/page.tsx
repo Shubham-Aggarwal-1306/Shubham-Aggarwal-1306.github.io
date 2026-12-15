@@ -1,388 +1,373 @@
-import Image from "next/image";
-import Motion from "@/components/Motion";
-import Clock from "@/components/Clock";
-import { Timeline, Impact, Industries } from "@/components/Charts";
-import Intro from "@/components/Intro";
-import Ocean from "@/components/Ocean";
-import PixelName from "@/components/PixelName";
-import Clouds from "@/components/Clouds";
-import Rain from "@/components/Rain";
-import Dust from "@/components/Dust";
-import Counters from "@/components/Counters";
-import Deck from "@/components/Deck";
-import Console from "@/components/Console";
-import SkillSphere from "@/components/SkillSphere";
-import { PERSON } from "@/lib/site";
-import Mark from "@/components/Mark";
+// The home page. Every word is server HTML, so search engines, AI crawlers
+// and screen readers read the whole page from the first byte; HomeShell adds
+// the storm, the city and the walk down on top (fix 6, his pick Dec 15 2026).
+import Link from "next/link";
+import HomeShell from "@/components/home/HomeShell";
+import PlainView from "@/components/home/PlainView";
+import type { JumpItem } from "@/components/home/JumpTo";
 import {
-  HERO_LEAD,
-  STATUS,
-  STATS,
-  STACK_LINES,
-  SUMMARY,
-  EXPERIENCE,
-  PROJECTS,
-  PROJECT_LINKS,
-  RECOGNITION,
-  SKILLS,
+  CONTACT,
   EDUCATION,
-  type Entry,
-  type Point,
-} from "@/lib/content";
+  FLAGS,
+  IMPACT,
+  INDUSTRIES,
+  JOBS,
+  PROFILE,
+  PROJECTS,
+  SKILLS,
+  STATS,
+  mailto,
+} from "@/content";
 
-// The timeline chart computes "Present" spans (e.g. "2 yrs 4 mos") on the
-// server. Fully static, that figure froze at the last deploy; revalidating
-// daily keeps it current without making the page dynamic.
-export const revalidate = 86400;
+const ext = { target: "_blank", rel: "noopener" } as const;
+const resume = CONTACT.links[0];
 
-const MONTHS = [
-  "Jan", "Feb", "Mar", "Apr", "May", "June",
-  "July", "Aug", "Sept", "Oct", "Nov", "Dec",
+const JUMP: JumpItem[] = [
+  { t: "About", k: "section", href: "#about" },
+  { t: "Impact", k: "section", href: "#impact" },
+  { t: "Experience", k: "section", href: "#experience" },
+  { t: "Projects", k: "section", href: "#work" },
+  { t: "Recognition", k: "section", href: "#recognition" },
+  { t: "Skills", k: "section", href: "#skills" },
+  { t: "Get in touch", k: "section", href: "#contact" },
+  { t: "Plain view", k: "page", href: "/plain" },
 ];
 
-function Dates({ from, to }: { from: string; to?: string }) {
-  const label = (iso: string) => {
-    const [y, m] = iso.split("-");
-    return `${MONTHS[Number(m) - 1]} ${y}`;
-  };
+// Before any script loads, hold the page still under the storm, and open it
+// anyway after 6 seconds if the scripts never arrive. Without scripts at all,
+// the words show straight away.
+const HOLD = `(function(){var h=document.documentElement;h.classList.add("sa-lock");setTimeout(function(){h.classList.remove("sa-lock");var s=document.querySelector(".site.is-storm");if(s)s.classList.remove("is-storm")},6000)})();`;
+const NO_SCRIPT = ".is-live.is-storm .nav,.is-live.is-storm .home{opacity:1!important;pointer-events:auto!important}.skipi{display:none}";
 
-  // A single-month engagement is one date, not "Aug 2022 – Aug 2022".
-  if (to === from) return <time dateTime={from}>{label(from)}</time>;
-
+function Nav() {
   return (
-    <>
-      <time dateTime={from}>{label(from)}</time>
-      {to ? (
-        <>
-          {" – "}
-          <time dateTime={to}>{label(to)}</time>
-        </>
-      ) : (
-        " – Present"
-      )}
-    </>
-  );
-}
-
-/** Renders a bullet, splicing in an inline link where the copy has {link}. */
-function Bullet({ point }: { point: Point }) {
-  const [before, after] = point.href ? point.text.split("{link}") : [point.text, ""];
-  return (
-    <li>
-      {point.lead ? (
-        <>
-          <strong>{point.lead}</strong>
-          {" — "}
-        </>
-      ) : null}
-      {before}
-      {point.href ? (
-        <>
-          <a className="link" href={point.href}>
-            {point.linkText}
-          </a>
-          {after}
-        </>
-      ) : null}
-    </li>
-  );
-}
-
-/** A screenshot of the live product. Wrapped in a link where the site is
- *  public, so the preview is a way in rather than only decoration. */
-function Preview({ preview, href }: { preview: NonNullable<Entry["preview"]>; href?: string }) {
-  const figure = (
-    <Image
-      src={preview.src}
-      alt={preview.alt}
-      width={1200}
-      height={600}
-      // The card is the full band body, capped near 720px, and never spans the
-      // viewport — so asking for 100vw would ship a needlessly large file.
-      sizes="(min-width: 900px) 720px, 100vw"
-      className="entry__shot"
-    />
-  );
-
-  return (
-    <div className="entry__preview">
-      {href ? <a href={href}>{figure}</a> : figure}
-    </div>
-  );
-}
-
-function EntryBlock({ entry, href, card }: { entry: Entry; href?: string; card?: boolean }) {
-  return (
-    <article className={card ? "entry entry--card glass-flat" : "entry"} data-reveal>
-      {entry.preview ? <Preview preview={entry.preview} href={href} /> : null}
-      {entry.version ? (
-        <p className="entry__version">
-          <span>{entry.version}</span>
-        </p>
-      ) : null}
-      <h3 className="entry__role">{entry.role}</h3>
-      <p className="entry__org">
-        {entry.orgHref ? (
-          <a className="link" href={entry.orgHref}>
-            {entry.org}
-          </a>
-        ) : (
-          entry.org
-        )}
-      </p>
-      <p className="entry__meta">
-        {href ? (
-          <a className="link" href={href}>
-            {entry.meta}
-          </a>
-        ) : (
-          entry.meta
-        )}
-        {entry.meta && entry.dates ? " · " : null}
-        {entry.dates ? <Dates {...entry.dates} /> : null}
-      </p>
-      {entry.points?.length ? (
-        <>
-          {entry.version ? <p className="entry__changelog">Added</p> : null}
-          <ul className="entry__points">
-            {entry.points.map((p, i) => (
-              <Bullet key={i} point={p} />
-            ))}
-          </ul>
-        </>
-      ) : null}
-    </article>
-  );
-}
-
-function Band({
-  id,
-  label,
-  children,
-  className = "",
-  aside,
-}: {
-  id: string;
-  label: string;
-  children: React.ReactNode;
-  className?: string;
-  /** Optional decoration under the section heading, in the sticky label column. */
-  aside?: React.ReactNode;
-}) {
-  return (
-    <section className={`band ${className}`} id={id} aria-labelledby={`${id}-h`}>
-      <div className="shell band__grid">
-        <div className="band__label">
-          <h2 id={`${id}-h`} className="eyebrow">
-            {label}
-          </h2>
-          {aside}
-        </div>
-        <div className="band__body">{children}</div>
+    <nav className="nav nav-live" aria-label="Main">
+      <div className="shell">
+        <a className="brand" href="#top" aria-label={`${PROFILE.name}, home`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/favicon.svg" alt="" width={22} height={22} />
+        </a>
+        <a className="nl" href="#about">
+          About
+        </a>
+        <a className="nl" href="#work">
+          Work
+        </a>
+        <a className="nl" href="#contact">
+          Contact
+        </a>
+        <span className="ctl">
+          <button
+            className="jmp"
+            type="button"
+            data-jump-open=""
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Control+K Meta+K /"
+          >
+            Jump to <kbd>⌘K</kbd>
+          </button>
+        </span>
+        <a className="sa-btn sa-btn-primary" href={mailto()}>
+          Email me
+        </a>
       </div>
-    </section>
+    </nav>
   );
 }
 
-export default function Page() {
+/** "02" and "~/impact" above a section's heading. */
+function Kicker({ n, path }: { n?: string; path: string }) {
+  return (
+    <p className="k">
+      {n && <b>{n}</b>}
+      {path}
+    </p>
+  );
+}
+
+export default function Home() {
   return (
     <>
-      <a className="skip" href="#main">
-        Skip to content
-      </a>
-
-      <Intro />
-      {/* The WebGL field (components/Field.tsx) used to mount here. Pulled in
-          favour of the hero's ASCII rain — two moving backdrops competed. The
-          component and its #gl styles are kept intact to make restoring it a
-          one-line change. */}
-      {/* Both backdrops are page-level fixed layers rather than section
-          children, so they can cross-fade into each other across the hero →
-          About boundary instead of swapping at it. Motion.tsx drives
-          --rain-o and --dust-o from scroll; they overlap for roughly a full
-          viewport, which is the stretch where About sits. */}
-      <Rain />
-      <Dust />
-      <div className="grain" aria-hidden="true" />
-      <Motion />
-      <Counters />
-
-      <header className="nav" id="top">
-        <div className="shell nav__inner">
-          <a className="nav__brand" href="#top" aria-label="Shubham Aggarwal, back to the top">
-            <Mark lockup cell={4} />
-          </a>
-          <nav aria-label="Sections">
-            <ul className="nav__list">
-              <li><a href="#about">About</a></li>
-              <li><a href="#experience">Experience</a></li>
-              <li><a href="#projects">Projects</a></li>
-              <li><a href="#recognition">Recognition</a></li>
-              <li><a href="#contact">Contact</a></li>
-            </ul>
-          </nav>
-          <a className="nav__resume glass" href={PERSON.resume} download>
-            <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M8 2v8" />
-              <path d="M4.5 7 8 10.5 11.5 7" />
-              <path d="M2.5 12.5v1h11v-1" />
-            </svg>
-            <span>Résumé</span>
-          </a>
+      <script dangerouslySetInnerHTML={{ __html: HOLD }} />
+      <noscript>
+        <style>{NO_SCRIPT}</style>
+      </noscript>
+    <HomeShell nav={<Nav />} plain={<PlainView auto />} jump={JUMP}>
+      <header id="top" className="ch hero" data-ch="0">
+        <div className="shell">
+          <div className="col">
+            <h1 className="h-hero">
+              <span className="ln">Shubham</span>
+              <span className="ln">
+                Aggarwal
+                <span className="sa-cursor is-live" aria-hidden="true" />
+              </span>
+            </h1>
+            <p className="lede" style={{ color: "#f2f5f3" }}>
+              {PROFILE.lede}
+            </p>
+            <div className="acts">
+              <a className="sa-btn sa-btn-primary" href={resume.href} {...ext}>
+                {resume.label}
+              </a>
+              <a className="sa-btn sa-btn-secondary" href={mailto()}>
+                Email me
+              </a>
+              <a className="sa-btn sa-btn-secondary" href={CONTACT.links[2].href} {...ext}>
+                GitHub
+              </a>
+              <Link className="sa-link skip" href="/plain">
+                Skip the walk →
+              </Link>
+            </div>
+          </div>
         </div>
-        <div className="nav__progress" aria-hidden="true">
-          <i />
+        <div className="meta">
+          <div className="shell">
+            <span className="on">
+              <span className="dot" />
+              Now: {PROFILE.now}
+            </span>
+            <span>{PROFILE.where}</span>
+            <span>Scroll to walk down to the sea ↓</span>
+          </div>
         </div>
       </header>
 
-      <main id="main">
-        <section className="hero" aria-labelledby="name">
-          <Clouds />
-          <div className="shell hero__grid">
-            <div className="hero__main">
-              <p className="pill glass" data-rise>
-                <span className="pill__dot" aria-hidden="true" />
-                {STATUS}
-              </p>
-              <p className="hero__kicker" data-rise>
-                {PERSON.location} <span aria-hidden="true">·</span> Backend{" "}
-                <span aria-hidden="true">·</span> Cloud
-              </p>
-              <h1 id="name" className="hero__name" data-rise>
-                {/* Real text kept for crawlers and screen readers — the art is
-                    decoration and must not replace the name itself. */}
-                <span className="sr-only">Shubham Aggarwal</span>
-                <PixelName text="SHUBHAM" />
-              </h1>
-              <p className="hero__role" data-rise>
-                Backend-focused <em>Full-Stack</em> Engineer
-              </p>
-              <p className="hero__lead" data-rise>{HERO_LEAD}</p>
-              <ul className="inline-links" data-rise>
-                <li><a className="link" href={`mailto:${PERSON.email}`}>Email</a></li>
-                <li><a className="link" href={PERSON.github}>GitHub</a></li>
-                <li><a className="link" href={PERSON.linkedin}>LinkedIn</a></li>
-                <li><a className="link" href={PERSON.resume} download>Résumé</a></li>
-              </ul>
-            </div>
-
-            <aside className="hero__now glass" data-rise>
-              <p className="hero__now-label">Now</p>
-              <Clock />
-              <p className="hero__now-role">{STATUS}</p>
-            </aside>
-          </div>
-
-          <div className="shell">
-            <ul className="stats glass-flat" data-rise>
-              {STATS.map((s) => (
-                <li key={s.label}>
-                  <span className="stats__value" data-count>{s.value}</span>
-                  <span className="stats__label">{s.label}</span>
-                </li>
+      <section id="about" className="ch" data-ch="1">
+        <div className="shell">
+          <div className="col">
+            <Kicker n="01" path="~/about" />
+            <h2 className="h-ch">About</h2>
+            <p className="lede">{PROFILE.about}</p>
+            <div className="tags">
+              {INDUSTRIES.map((i) => (
+                <span key={i}>{i}</span>
               ))}
-            </ul>
+            </div>
           </div>
+        </div>
+      </section>
 
-        </section>
-
-        <Band id="about" label="About">
-          <p className="lede" data-reveal>{SUMMARY}</p>
-          <div data-reveal>
-            <Industries />
+      <section id="impact" className="ch" data-ch="2">
+        <div className="shell">
+          <div className="col full">
+            <Kicker n="02" path="~/impact" />
+            <h2 className="h-ch">Impact</h2>
+            <div className="figs">
+              {STATS.map((s) => (
+                <div key={s.label} className="fig">
+                  <b>{s.value}</b>
+                  <span>{s.label}</span>
+                </div>
+              ))}
+            </div>
+            <div className="gates">
+              {IMPACT.map((g) => (
+                <div key={g.where} className="gate">
+                  <b>{g.value}</b>
+                  <p>{g.label}</p>
+                  <small>{g.where}</small>
+                </div>
+              ))}
+            </div>
           </div>
-        </Band>
+        </div>
+      </section>
 
-        <Band id="impact" label="Impact">
-          <div data-reveal>
-            <Impact />
+      <section id="experience" className="ch" data-ch="3">
+        <div className="shell">
+          <div className="col wide">
+            <Kicker n="03" path="~/changelog" />
+            <h2 className="h-ch">Experience</h2>
+            <div className="rows rp">
+              {JOBS.map((j) => (
+                <div key={j.org} className="row">
+                  <span className={j.current ? "v now" : "v"}>v{j.version}</span>
+                  <div>
+                    <h3>{j.org}</h3>
+                    <p className="r">
+                      {j.role} · {j.place}
+                    </p>
+                    <ul>
+                      {j.points.map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <span className="d">{j.dates}</span>
+                </div>
+              ))}
+            </div>
           </div>
-        </Band>
+        </div>
+      </section>
 
-        <Band id="experience" label="Experience">
-          <div data-reveal>
-            <Timeline />
+      <section id="work" className="ch" data-ch="4">
+        <div className="shell">
+          <div className="col wide">
+            <Kicker n="04" path="~/harbour" />
+            <h2 className="h-ch">Projects</h2>
+            <div className="rows rp">
+              {PROJECTS.map((p, i) => {
+                const inner = (
+                  <>
+                    <span className="pi">{String(i + 1).padStart(2, "0")}</span>
+                    <div>
+                      <span className="pn">
+                        {p.name}
+                        {p.href ? " ↗" : ""}
+                      </span>
+                      <p className="pl">{p.line}</p>
+                      {p.type === "design-and-code" && p.ai && (
+                        <p className="pai">Retrieval over webnovel facts · Q&amp;A bot that caches common questions</p>
+                      )}
+                    </div>
+                    <div className="pm">
+                      <span>{p.kind}</span>
+                      <span className={p.status === "In progress" ? "st is-wip" : "st"}>{p.status}</span>
+                      <span>{p.host}</span>
+                    </div>
+                  </>
+                );
+                return p.href ? (
+                  <a key={p.slug} className="prow" href={p.href} {...ext}>
+                    {inner}
+                  </a>
+                ) : (
+                  <div key={p.slug} className="prow">
+                    {inner}
+                  </div>
+                );
+              })}
+            </div>
           </div>
-          {EXPERIENCE.map((e) => (
-            <EntryBlock key={e.role + e.org} entry={e} />
-          ))}
-        </Band>
+        </div>
+      </section>
 
-        {/* Not a <Band>: the deck needs its heading centred inside the pinned
-            stage rather than in Band's sticky left column. Keeps the id and
-            aria-labelledby the nav's section spy relies on. */}
-        <section className="band band--deck" id="projects" aria-labelledby="projects-h">
-          <Deck count={PROJECTS.length} title="Projects" headingId="projects-h">
-            {PROJECTS.map((p) => (
-              <EntryBlock key={p.role} entry={p} href={PROJECT_LINKS[p.role]} card />
-            ))}
-          </Deck>
-        </section>
-
-        <Band id="recognition" label="Recognition">
-          <ul className="awards">
-            {RECOGNITION.map((r) => (
-              <li key={r.title} className="glass-flat" data-reveal>
-                <h3>{r.title}</h3>
-                <p>{r.body}</p>
-              </li>
-            ))}
-          </ul>
-        </Band>
-
-        <Band id="skills" label="Skills" aside={<SkillSphere />}>
-          <Console>
-          <div className="term glass" data-reveal>
-            <p className="term__bar" aria-hidden="true">
-              <i /><i /><i />
-              <span>~/shubham — stack</span>
-            </p>
-            <pre className="term__body">
-              <code>
-                <span className="term__cmd">
-                  <span className="term__prompt">$</span> stack --list
-                </span>
-                {"\n"}
-                {STACK_LINES.map((l) => (
-                  <span key={l.ok}>
-                    {"\n"}
-                    <span className="term__ok">✔</span> {l.ok}
-                    <span className="term__dim"> — {l.text}</span>
-                  </span>
-                ))}
-              </code>
-            </pre>
+      <section id="recognition" className="ch" data-ch="5">
+        <div className="shell">
+          <div className="col wide">
+            <Kicker n="05" path="~/flags" />
+            <h2 className="h-ch">Recognition</h2>
+            <div className="awards rp">
+              {FLAGS.map((f) => (
+                <div key={f.title} className="aw">
+                  <h3>{f.title}</h3>
+                  <p>{f.text}</p>
+                </div>
+              ))}
+            </div>
           </div>
-          </Console>
+        </div>
+      </section>
 
-          <dl className="skills">
-            {SKILLS.map((s) => (
-              <div key={s.label} data-reveal>
-                <dt>{s.label}</dt>
-                <dd>{s.value}</dd>
+      <section id="skills" className="ch" data-ch="7">
+        <div className="shell">
+          <div className="col full">
+            <Kicker n="07" path="~/stones" />
+            <h2 className="h-ch">Skills</h2>
+            <dl className="skills rp">
+              {SKILLS.map((s) => (
+                <div key={s.group}>
+                  <dt>{s.group}</dt>
+                  <dd>{s.items}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="edu rp">
+              <p className="k" style={{ marginBottom: 12 }}>
+                ~/education
+              </p>
+              <h3>{EDUCATION.degree}</h3>
+              <p>{EDUCATION.school}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" className="ch" data-ch="8">
+        <div className="shell">
+          <div className="col">
+            <Kicker n="08" path="~/pier" />
+            <h2 className="h-ch">Get in touch</h2>
+            <p className="lede">{CONTACT.reply}</p>
+            <div className="acts">
+              <a className="sa-btn sa-btn-primary" href={mailto()}>
+                Email me
+              </a>
+              {CONTACT.links.map((l) => (
+                <a key={l.href} className="sa-btn sa-btn-secondary" href={l.href} {...ext}>
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="ch foot" data-ch="9">
+        <div className="shell" style={{ width: "100%" }}>
+          <div className="end">
+            <Kicker n="09" path="~/open-sea" />
+            <p className="end-line">{CONTACT.signOff}</p>
+            <p className="end-sub">{CONTACT.reply}</p>
+            <div className="acts" style={{ marginTop: 28 }}>
+              <a className="sa-btn sa-btn-primary" href={mailto()}>
+                Email me
+              </a>
+            </div>
+            <div className="end-cols">
+              <div>
+                <p className="end-h">Now</p>
+                <ul>
+                  <li>{PROFILE.now}</li>
+                  <li>{PROFILE.where}</li>
+                </ul>
               </div>
-            ))}
-          </dl>
-        </Band>
-
-        <Band id="education" label="Education">
-          <EntryBlock entry={EDUCATION} />
-        </Band>
-
-        <Band id="contact" label="Contact" className="band--contact">
-          <p className="contact__lede" data-reveal>{PERSON.location}</p>
-          <p className="contact__mail" data-reveal>
-            <a className="link" href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
-          </p>
-          <ul className="inline-links" data-reveal>
-            <li><a className="link" href={PERSON.github}>GitHub</a></li>
-            <li><a className="link" href={PERSON.linkedin}>LinkedIn</a></li>
-            <li><a className="link" href={PERSON.resume} download>Résumé</a></li>
-          </ul>
-        </Band>
-      </main>
-
-      <Ocean />
+              <div>
+                <p className="end-h">Work</p>
+                <ul>
+                  {PROJECTS.filter((p) => p.href).map((p) => (
+                    <li key={p.slug}>
+                      <a className="end-a" href={p.href} {...ext}>
+                        {p.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="end-h">Elsewhere</p>
+                <ul>
+                  {CONTACT.links.map((l) => (
+                    <li key={l.href}>
+                      <a className="end-a" href={l.href} {...ext}>
+                        {l.label}
+                      </a>
+                    </li>
+                  ))}
+                  <li>
+                    <a className="end-a" href="#top">
+                      Back to the rooftop ↑
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div className="foot-row">
+            <span>{CONTACT.footer}</span>
+            <Link className="sa-link" href="/plain">
+              Plain view
+            </Link>
+            <a className="sa-link" href="#top">
+              Back to the rooftop ↑
+            </a>
+          </div>
+        </div>
+      </footer>
+    </HomeShell>
     </>
   );
 }

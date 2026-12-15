@@ -8,7 +8,7 @@
 
 **Blocked by:** Tickets 05.
 
-- [ ] The storm gate is a pure, unit-tested module
-- [ ] Nothing behind the storm shows before it clears
-- [ ] The page never scrolls under the storm
-- [ ] A failsafe opens the page if the scene never starts
+- [x] The storm gate is a pure, unit-tested module
+- [x] Nothing behind the storm shows before it clears
+- [x] The page never scrolls under the storm
+- [x] A failsafe opens the page if the scene never starts

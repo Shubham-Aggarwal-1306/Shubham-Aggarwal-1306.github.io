@@ -8,7 +8,7 @@
 
 **Blocked by:** Tickets 02.
 
-- [ ] One client component, dynamically imported
-- [ ] The ASCII pass matches the canvas colours
-- [ ] Rendering pauses when the scene is off screen or the tab is hidden
-- [ ] Phones draw at most 1.25x pixel density
+- [x] One client component, dynamically imported
+- [x] The ASCII pass matches the canvas colours
+- [x] Rendering pauses when the scene is off screen or the tab is hidden
+- [x] Phones draw at most 1.25x pixel density
