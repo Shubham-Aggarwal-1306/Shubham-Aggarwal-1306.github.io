@@ -8,6 +8,6 @@
 
 **Blocked by:** Tickets 03.
 
-- [ ] The light version switch is unit tested
-- [ ] "Walk the city anyway" is remembered on the device
-- [ ] The plain view has every fact the home page has
+- [x] The light version switch is unit tested
+- [x] "Walk the city anyway" is remembered on the device
+- [x] The plain view has every fact the home page has

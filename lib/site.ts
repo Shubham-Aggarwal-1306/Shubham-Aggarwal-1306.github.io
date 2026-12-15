@@ -11,7 +11,7 @@ export const SITE_URL = (
 
 export const PERSON = {
   name: "Shubham Aggarwal",
-  title: "Backend-focused Full-Stack Engineer",
+  title: "AI Engineer",
   location: "Delhi, India",
   email: "aggarwalshubham026@gmail.com",
   github: "https://github.com/Shubham-Aggarwal-1306",
@@ -19,3 +19,23 @@ export const PERSON = {
   /** Served from public/. Update BOTH this path and the file if it is renamed. */
   resume: "/Shubham_Aggarwal_Resume.pdf",
 } as const;
+
+/** schema.org knowsAbout for the Person record in the page head. */
+export const KNOWS_ABOUT = [
+  "AI Engineering",
+  "Retrieval-augmented generation",
+  "Backend Engineering",
+  "Node.js",
+  "React",
+  "Next.js",
+  "React Native",
+  "TypeScript",
+  "Python",
+  "Microservices",
+  "MySQL",
+  "PostgreSQL",
+  "MongoDB",
+  "AWS",
+  "Google Cloud Platform",
+  "Serverless Deployment",
+];

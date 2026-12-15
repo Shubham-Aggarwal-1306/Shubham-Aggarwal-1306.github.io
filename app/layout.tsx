@@ -1,15 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { SITE_URL, PERSON } from "@/lib/site";
-import { KNOWS_ABOUT } from "@/lib/content";
+import { SITE_URL, PERSON, KNOWS_ABOUT } from "@/lib/site";
+import { PROFILE } from "@/content";
 import { mono, sans } from "./fonts";
 import "./tokens.css";
 import "./globals.css";
+import "./home.css";
 import { Analytics } from "@vercel/analytics/next";
 const TITLE = `${PERSON.name} — ${PERSON.title}`;
-const DESCRIPTION =
-  "Shubham Aggarwal is a backend-focused full-stack engineer in Delhi, India, building production platforms across iGaming, fintech, healthcare, EV infrastructure and e-commerce with Node.js, React and AWS.";
-const SHORT =
-  "Backend-focused full-stack engineer in Delhi, India. Backend lead on a live platform serving 20,000+ users.";
+const DESCRIPTION = `${PROFILE.lede} Based in ${PERSON.location}. ${PROFILE.about}`;
+const SHORT = `${PROFILE.tagline} in ${PERSON.location}. Backend lead on a live platform serving 20,000+ users.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

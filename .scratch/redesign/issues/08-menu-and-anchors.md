@@ -8,6 +8,6 @@
 
 **Blocked by:** Tickets 07.
 
-- [ ] Skip to content and Jump to work by keyboard
-- [ ] Escape closes Jump to and returns focus
-- [ ] Links from other pages open home at the right section
+- [x] Skip to content and Jump to work by keyboard
+- [x] Escape closes Jump to and returns focus
+- [x] Links from other pages open home at the right section
