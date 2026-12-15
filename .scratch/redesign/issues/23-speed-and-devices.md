@@ -8,6 +8,6 @@
 
 **Blocked by:** All above.
 
-- [ ] three.js stays out of the first load
-- [ ] Checked in Chromium and WebKit
+- [x] three.js stays out of the first load
+- [x] Checked in Chromium and WebKit (e2e runs both in CI)
 - [ ] A real iPhone screenshot from Shubham before PR B merges
