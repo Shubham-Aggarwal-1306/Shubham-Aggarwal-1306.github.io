@@ -1,33 +1,34 @@
-/* Shubham Aggarwal — portfolio
-   Mobile first. Dark only. No build step.
+/* Shubham Aggarwal: portfolio
+   Mobile first. Dark only. Design tokens live in app/tokens.css.
    WebGL and scroll motion are decorative: every rule that hides content is
    scoped behind .js, so with scripting off the page renders fully. */
 
 :root {
   color-scheme: dark;
 
-  /* Black surface. Every value measured against it, not eyeballed. */
-  --bg: #0a0a0a;
-  --paper: #131313;
-  --fg: #ffffff;          /* 19.80:1 */
-  --muted: #a8a8a8;       /*  8.33:1 */
-  --faint: #8a8a8a;       /*  5.73:1 — do not darken below #828282 (5.15:1) */
-  --rule: #2a2a2a;        /* decorative divider, not text */
-  --rule-ink: #ffffff;
+  /* Every value comes from the design system (app/tokens.css). These
+     older names stay until the redesign replaces the sections that use
+     them. */
+  --bg: var(--background);
+  --paper: var(--surface);
+  --fg: var(--foreground);
+  --muted: var(--muted-foreground);
+  --faint: var(--caption);
+  --rule: var(--border);      /* decorative divider, not text */
+  --rule-ink: var(--foreground);
 
-  /* Green and red are STATUS/ACCENT roles only. They are never the sole
-     encoder of meaning in a chart: measured together they sit in the CVD
-     warn band, and closing the lightness gap to fix it drops separation to
-     ΔE 5.3 (hard fail). Charts stay single-hue — see RAMP in lib/content.ts. */
-  --accent: #4ade80;      /* 11.36:1 */
-  --accent-2: #ef4444;    /*  5.26:1 */
+  /* Green and red are STATUS/ACCENT roles only, never the sole encoder of
+     meaning in a chart. Charts stay single-hue: see RAMP in lib/content.ts. */
+  --accent: var(--primary);
+  --accent-2: var(--destructive);
 
   --shell: 74rem;
-  --gutter: 1.5rem;
-  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --gutter: var(--space-6);
+  --sans: var(--font-sans-stack);
+  --mono: var(--font-mono-stack);
   --serif: Georgia, "Times New Roman", Times, serif;
 
-  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease: var(--ease-settle);
 }
 
 *,
@@ -187,10 +188,38 @@ a {
 }
 
 .nav__brand {
-  font-weight: 700;
-  letter-spacing: .08em;
+  display: inline-flex;
+  align-items: center;
+  color: var(--foreground);
   text-decoration: none;
-  font-size: .95rem;
+}
+
+/* The pixel S mark (design system, Logo card). Never rounded, glowing or
+   animated. The lockup keeps two cells between mark and word. */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--mark-cell, 4px) * 2);
+  line-height: 1;
+}
+
+.mark__cells {
+  display: block;
+  flex: none;
+}
+
+.mark__word {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: var(--label-size);
+  letter-spacing: 0;
+  text-transform: lowercase;
+}
+
+@media (max-width: 47.99rem) {
+  .mark--lockup .mark__word {
+    display: none;
+  }
 }
 
 .nav__list {
@@ -485,7 +514,7 @@ a {
   margin: 0;
   padding: 1rem .95rem 1.2rem;
   overflow-x: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: .8125rem;
   line-height: 1.75;
 }
@@ -542,7 +571,7 @@ a {
 .orb__t {
   display: block;
   max-width: 4.5rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: .7rem;
   letter-spacing: .02em;
   line-height: 1.15;
@@ -654,7 +683,7 @@ body:has(dialog.cons[open]) {
   min-height: 0;
   overflow-y: auto;
   padding: 1rem .95rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: .8125rem;
   line-height: 1.7;
 }
@@ -679,7 +708,7 @@ body:has(dialog.cons[open]) {
   flex: none;
   padding: .7rem .95rem;
   border-top: 1px solid var(--rule);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: .8125rem;
 }
 
@@ -726,7 +755,7 @@ body:has(dialog.cons[open]) {
   padding: .15rem .5rem;
   border: 1px solid var(--rule);
   border-radius: .35rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: .75rem;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
@@ -1792,10 +1821,10 @@ body:has(dialog.cons[open]) {
 }
 
 .nav__brand {
-  font-family: var(--serif);
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: .02em;
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: .95rem;
+  letter-spacing: 0;
 }
 
 /* Section eyebrows read as newspaper section heads. */
@@ -1958,7 +1987,7 @@ body:has(dialog.cons[open]) {
 
 .ocean__art {
   margin: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   /* Overridden inline once the real character advance has been measured. */
   font-size: 12px;
   line-height: 1.05;
@@ -1989,7 +2018,7 @@ body:has(dialog.cons[open]) {
 
 .ascii-name {
   display: block;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   /* One line of 35 columns. Shorter than the two-line version, so it can run
      larger — the floor still clears the 12px legibility threshold at 375px
      (327px of usable width gives ~15px), and the cap stops it dwarfing the
@@ -2059,7 +2088,7 @@ body:has(dialog.cons[open]) {
   position: absolute;
   top: 0;
   white-space: pre;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   /* Loose enough that adjacent glyphs stay separate characters instead of
      fusing into a continuous line. */
   line-height: 1.25;
@@ -2119,7 +2148,7 @@ body:has(dialog.cons[open]) {
 .clouds__c {
   position: absolute;
   white-space: pre;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: clamp(9px, 1.2vw, 15px);
   line-height: 1.1;
   /* Dimming lives on the text colour, not on the element, so the backing below

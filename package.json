@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "tokens": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/tokens.ts",
+    "icons": "python3 scripts/icons.py"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -17,10 +22,12 @@
     "three": "0.185.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/node": "^24.3.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@types/three": "^0.185.0",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
   }
 }
