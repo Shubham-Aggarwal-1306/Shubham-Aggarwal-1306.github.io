@@ -72,3 +72,50 @@ export function landingTop(s: Landing, vh: number): number {
   y = Math.max(s.top, Math.min(y, s.top + Math.max(0, s.height - vh)));
   return Math.max(0, Math.round(y));
 }
+
+export type ConsoleShot = {
+  /** Camera shot, as in cameraAt. */
+  c: number;
+  /** 0 on the walk, 1 square on the radio. */
+  zoom: number;
+  /** How far the city dims behind the radio. */
+  dim: number;
+  /** Opacity of the console's own words (the hidden radio's frame). */
+  con: number;
+  /** Opacity of the section's heading and lede. */
+  intro: number;
+};
+
+/**
+ * Inside the radio hut the scroll flies the camera in to the radio, holds it
+ * there, then pulls back. Null when the middle of the screen is outside the
+ * hut's section. His words Dec 14 2026: "the radio hut is a video on scroll
+ * which focuses on the monitor on scroll allowing users to add input or just
+ * scrolls down"; Dec 15: the whole radio in view, with no veil over it.
+ */
+export function consoleAt(s: Section, scrollY: number, vh: number): ConsoleShot | null {
+  const y = scrollY + vh * 0.5;
+  if (y < s.top || y >= s.top + s.height) return null;
+  // arriving: the last half step from the flags, done as the section reaches the top
+  if (scrollY < s.top) return { c: s.k - 0.5 + 0.5 * ease((y - s.top) / (vh * 0.5)), zoom: 0, dim: 0, con: 0, intro: 1 };
+  const span = Math.max(1, s.height - vh);
+  const qq = Math.min(1, Math.max(0, (scrollY - s.top) / span));
+  let c = s.k;
+  // the whole radio is in view by a third of the way in, then holds until near the end
+  let zoom = ease((qq - 0.06) / 0.3);
+  let dim = ease((qq - 0.18) / 0.16);
+  const out = ease((qq - 0.88) / 0.12);
+  if (out > 0) {
+    dim = 1 - out;
+    if (out > 0.5) {
+      zoom = 0;
+      c = s.k + (out - 0.5);
+    }
+  }
+  return { c, zoom, dim, con: Math.min(dim, 1 - out), intro: 1 - ease((qq - 0.06) / 0.22) };
+}
+
+/** Where a link to the hut lands: inside it, with the whole radio in view. */
+export function consoleLanding(s: Pick<Section, "top" | "height">, vh: number): number {
+  return Math.max(0, Math.round(s.top + 0.6 * Math.max(0, s.height - vh)));
+}

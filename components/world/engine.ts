@@ -2,6 +2,7 @@
 // brand greens. Ported from the approved canvas (World board, Dec 15 2026).
 import * as THREE from "three";
 import { createCity, type City } from "./city";
+import { DIAL_STOPS, type Hit, type RadioKit } from "./radio";
 
 export type Frame = {
   t: number;
@@ -11,12 +12,20 @@ export type Frame = {
   sweep: number;
   rain: number;
   dim: number;
+  /** 0 on the walk, 1 square on the radio. */
+  zoom: number;
+  /** 0 to 1: the sharp radio drawn over the ASCII. */
+  radio: number;
 };
 
 export type Engine = {
   readonly last: number;
   size(w: number, h: number, dpr: number): void;
   frame(f: Frame): void;
+  /** The radio set in the hut: the console. */
+  readonly radio: RadioKit;
+  /** Which part of the radio is under a point on the canvas (CSS pixels), or null. */
+  pick(x: number, y: number): Hit | null;
   dispose(): void;
 };
 
@@ -121,7 +130,7 @@ export function createEngine(canvas: HTMLCanvasElement, font: string): Engine {
   renderer.setClearColor(0x000000, 1);
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 
-  const city: City = createCity();
+  const city: City = createCity(font);
   const camera = new THREE.PerspectiveCamera(45, 1.6, 0.1, 1400);
   const rt = new THREE.WebGLRenderTarget(64, 64, {
     minFilter: THREE.LinearFilter,
@@ -155,6 +164,8 @@ export function createEngine(canvas: HTMLCanvasElement, font: string): Engine {
   quadScene.add(new THREE.Mesh(quadGeo, post));
   const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
   let W = 1;
   let H = 1;
   let DPR = 1;
@@ -187,11 +198,13 @@ export function createEngine(canvas: HTMLCanvasElement, font: string): Engine {
           : 45;
       camera.updateProjectionMatrix();
     },
+    radio: city.radio,
     frame(f) {
       city.update(f.t);
-      city.pose(camera, f.ch);
-      // the subject sits right of the words on wide screens, centred on phones
-      const off = phone ? 0 : -0.17;
+      if (f.zoom > 0 || f.radio > 0) city.radio.useLayout(camera.aspect < 0.9 ? "tall" : "wide");
+      city.pose(camera, f.ch, f.zoom);
+      // the subject sits right of the words on wide screens; centred on phones and once the radio is close
+      const off = phone ? 0 : -0.17 * (1 - Math.min(1, f.zoom * 1.4));
       if (off !== 0) camera.setViewOffset(W, H, off * W, 0, W, H);
       else camera.clearViewOffset();
       city.flash(f.sweep > 0.2 && f.sweep < 1.8 ? (Math.sin(f.t * 7.3) > 0.97 ? 1 : 0) : 0);
@@ -205,6 +218,32 @@ export function createEngine(canvas: HTMLCanvasElement, font: string): Engine {
       renderer.render(city.scene, camera);
       renderer.setRenderTarget(null);
       renderer.render(quadScene, quadCam);
+      // the radio, drawn sharp over the ASCII once the camera is close
+      const R = city.radio;
+      camera.updateMatrixWorld();
+      R.tick(f, camera, { w: W, dpr: DPR, phone });
+      if (R.fade > 0.01) {
+        renderer.autoClear = false;
+        renderer.clearDepth();
+        renderer.render(R.ov, camera);
+        renderer.autoClear = true;
+      }
+    },
+    pick(x, y) {
+      const R = city.radio;
+      if (R.fade < 0.5) return null;
+      ray.setFromCamera(ndc.set((x / W) * 2 - 1, -(y / H) * 2 + 1), camera);
+      const h = ray.intersectObjects(R.hits, false)[0];
+      if (!h) return null;
+      const k = h.object.userData.kind as Hit["kind"];
+      if (k === "dial") {
+        // the nearest station to where the dial strip was pressed
+        const u = h.uv ? h.uv.x : 0.5;
+        let best = 0;
+        for (let i = 0; i < 6; i++) if (Math.abs(DIAL_STOPS[i] - u) < Math.abs(DIAL_STOPS[best] - u)) best = i;
+        return { kind: "dial", i: best };
+      }
+      return { kind: k, i: h.object.userData.i as number | undefined };
     },
     dispose() {
       city.dispose();

@@ -4,8 +4,9 @@
 // load, then the walk down to the sea as the visitor scrolls. Loaded only in
 // the browser (see components/home/Scene.tsx), so the words never wait on it.
 import { useEffect, useRef } from "react";
-import { createStorm, STORM, type StormPhase } from "@/lib/storm";
-import { cameraAt, type Section } from "@/lib/sectionMap";
+import { createStorm, ease, STORM, type StormPhase } from "@/lib/storm";
+import { cameraAt, consoleAt, type Section } from "@/lib/sectionMap";
+import { radio } from "@/components/home/radioStore";
 import { createFrameCheck, type LowPowerReason } from "@/lib/lightSwitch";
 import { createEngine, type Engine } from "./engine";
 
@@ -30,12 +31,28 @@ const read = (key: string) => {
   }
 };
 
+type Placed = Section & { el: HTMLElement; con: boolean };
+
 /** Sections in page pixels, read from their data-ch shot numbers. */
-function sections(): Section[] {
+function sections(): Placed[] {
   return Array.from(document.querySelectorAll<HTMLElement>("[data-ch]")).map((el) => {
     const r = el.getBoundingClientRect();
-    return { k: Number(el.dataset.ch), top: r.top + window.scrollY, height: r.height };
+    return { el, k: Number(el.dataset.ch), top: r.top + window.scrollY, height: r.height, con: el.hasAttribute("data-console") };
   });
+}
+
+// controls on the page itself keep their own clicks
+const NOPE = 'a,button,input,select,textarea,label,summary,[role="button"],nav';
+
+/** Puts the keyboard in the hidden radio's TX line, which the 3D screen shows. */
+export function focusRadioInput() {
+  const inp = document.querySelector<HTMLInputElement>("[data-radio-in]");
+  if (!inp) return;
+  try {
+    inp.focus({ preventScroll: true });
+  } catch {
+    inp.focus();
+  }
 }
 
 export default function World({ intro, onPhase, onLowPower, control, root }: Props) {
@@ -50,6 +67,8 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
     let alive = true;
     let raf = 0;
     let engine: Engine | null = null;
+    let offRadio: (() => void) | undefined;
+    let offPointer: (() => void) | undefined;
 
     const storm = createStorm(read(STORM.visitedKey) === "1");
     const told = new Set<StormPhase>();
@@ -83,7 +102,93 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
         return;
       }
       const E = engine;
-      const st = { c: 0, dim: 0, w: 0, h: 0, secs: [] as Section[], tsec: 0, last: performance.now() };
+      const R = E.radio;
+      const st = {
+        c: 0,
+        zoom: 0,
+        dim: 0,
+        w: 0,
+        h: 0,
+        secs: [] as Placed[],
+        tsec: 0,
+        last: performance.now(),
+        hov: false,
+        tap: 0,
+        ts: null as { x: number; y: number; t: number } | null,
+      };
+      R.set(radio.get());
+      offRadio = radio.subscribe((s) => R.set(s));
+
+      // The radio takes clicks, taps and typing once the camera is close;
+      // nothing else answers the pointer (his words Dec 15 2026: "Remove the drift").
+      const cur = (on: boolean) => {
+        if (on === st.hov) return;
+        st.hov = on;
+        document.documentElement.style.cursor = on ? "pointer" : "";
+      };
+      const rel = (x: number, y: number) => {
+        const r = el.getBoundingClientRect();
+        return [x - r.left, y - r.top] as const;
+      };
+      const onMove = (e: PointerEvent) => {
+        if (st.zoom < 0.85 || e.pointerType === "touch" || (e.target as Element | null)?.closest?.(NOPE)) {
+          R.hover = null;
+          cur(false);
+          return;
+        }
+        const [x, y] = rel(e.clientX, e.clientY);
+        const hit = E.pick(x, y);
+        R.hover = hit;
+        cur(!!hit);
+      };
+      const act = (cx: number, cy: number, tg: EventTarget | null) => {
+        if (st.zoom < 0.85 || (tg as Element | null)?.closest?.(NOPE)) return;
+        const [x, y] = rel(cx, cy);
+        const hit = E.pick(x, y);
+        if (!hit) return;
+        R.pressed(hit);
+        if ((hit.kind === "preset" || hit.kind === "dial") && hit.i !== undefined) radio.tune(hit.i);
+        else if (hit.kind === "tune") radio.next();
+        else if (hit.kind === "key") radio.send();
+        else if (hit.kind === "screen") focusRadioInput();
+      };
+      // mouse presses come as clicks; a tap is read from the touch itself, so the phone keyboard can open on it
+      const onClick = (e: MouseEvent) => {
+        if (performance.now() - st.tap < 700) return;
+        act(e.clientX, e.clientY, e.target);
+      };
+      const onTs = (e: TouchEvent) => {
+        const t = e.touches[0];
+        st.ts = t ? { x: t.clientX, y: t.clientY, t: performance.now() } : null;
+      };
+      const onTe = (e: TouchEvent) => {
+        const t = e.changedTouches[0];
+        const s0 = st.ts;
+        st.ts = null;
+        if (!t || !s0 || Math.hypot(t.clientX - s0.x, t.clientY - s0.y) > 10 || performance.now() - s0.t > 600) return;
+        st.tap = performance.now();
+        act(t.clientX, t.clientY, e.target);
+      };
+      // typing while the radio fills the screen goes into its TX line
+      const onKey = (e: KeyboardEvent) => {
+        if (st.zoom < 0.85 || e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1 || e.key === " ") return;
+        const a = document.activeElement;
+        if (a && a !== document.body && a !== document.documentElement) return;
+        focusRadioInput();
+      };
+      window.addEventListener("pointermove", onMove, { passive: true });
+      window.addEventListener("click", onClick);
+      window.addEventListener("touchstart", onTs, { passive: true });
+      window.addEventListener("touchend", onTe);
+      window.addEventListener("keydown", onKey);
+      offPointer = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("click", onClick);
+        window.removeEventListener("touchstart", onTs);
+        window.removeEventListener("touchend", onTe);
+        window.removeEventListener("keydown", onKey);
+        document.documentElement.style.cursor = "";
+      };
       t0 = performance.now();
       if (!intro) storm.skip(0);
 
@@ -109,8 +214,32 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
           st.secs = sections();
           st.tsec = now;
         }
-        const c = Math.max(0, Math.min(E.last, cameraAt(st.secs, window.scrollY, window.innerHeight)));
+        const vh = window.innerHeight;
+        let c = cameraAt(st.secs, window.scrollY, vh);
+        let zoom = 0;
+        let dim = 0;
+        // inside the hut the scroll flies the camera in to the radio and back out
+        for (const s of st.secs) {
+          if (!s.con) continue;
+          const shot = consoleAt(s, window.scrollY, vh);
+          s.el.style.setProperty("--con", (shot ? shot.con : 0).toFixed(3));
+          s.el.style.setProperty("--intro", (shot ? shot.intro : 1).toFixed(3));
+          if (shot) ({ c, zoom, dim } = shot);
+        }
+        c = Math.max(0, Math.min(E.last, c));
         st.c += (c - st.c) * Math.min(1, dt * 2.4);
+        st.zoom += (zoom - st.zoom) * Math.min(1, dt * 3.2);
+        st.dim += (dim - st.dim) * Math.min(1, dt * 3.2);
+        // which of the hidden radio's controls has the keyboard: the 3D set lights it
+        const ae = document.activeElement as HTMLElement | null;
+        R.focus.preset = ae?.hasAttribute("data-preset") ? Number(ae.getAttribute("data-preset")) : -1;
+        R.focus.input = !!ae?.hasAttribute("data-radio-in");
+        R.focus.key = !!ae?.hasAttribute("data-radio-key");
+        if (R.focus.input && zoom < 0.4 && st.zoom < 0.4) ae?.blur();
+        if (st.zoom < 0.85 && st.hov) {
+          R.hover = null;
+          cur(false);
+        }
 
         const el2 = (now - t0) / 1000;
         const sweep = storm.sweep(el2);
@@ -121,12 +250,22 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
         const ph = storm.phase(el2);
         if (ph !== "cover") tell("clear");
         if (ph === "done") tell("done");
-        root.current?.style.setProperty("--veil", storm.veil(el2).toFixed(3));
+        // no veil over the radio once it is in view (his words Dec 15 2026: "the gradient bluring the radio is not good")
+        const clear = 1 - ease((st.zoom - 0.45) / 0.35);
+        root.current?.style.setProperty("--veil", (storm.veil(el2) * clear).toFixed(3));
         if (ph === "done") {
           const low = frames(dt, el2 - gone);
           if (low) cb.current.onLowPower(low);
         }
-        E.frame({ t: now / 1000, ch: st.c, sweep, rain, dim: st.dim });
+        E.frame({
+          t: now / 1000,
+          ch: st.c,
+          sweep,
+          rain: rain * (1 - st.zoom),
+          dim: st.dim,
+          zoom: st.zoom,
+          radio: ease((st.zoom - 0.6) / 0.3),
+        });
       };
       tell("cover");
       raf = requestAnimationFrame(loop);
@@ -151,6 +290,8 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
       clearTimeout(wait);
       cancelAnimationFrame(raf);
       control.current = null;
+      offRadio?.();
+      offPointer?.();
       engine?.dispose();
     };
   }, [intro, control, root]);

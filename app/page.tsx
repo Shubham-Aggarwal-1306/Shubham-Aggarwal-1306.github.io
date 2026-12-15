@@ -2,6 +2,7 @@
 // and screen readers read the whole page from the first byte; HomeShell adds
 // the storm, the city and the walk down on top (fix 6, his pick Dec 15 2026).
 import Link from "next/link";
+import Radio from "@/components/home/Radio";
 import HomeShell from "@/components/home/HomeShell";
 import PlainView from "@/components/home/PlainView";
 import type { JumpItem } from "@/components/home/JumpTo";
@@ -28,6 +29,7 @@ const JUMP: JumpItem[] = [
   { t: "Experience", k: "section", href: "#experience" },
   { t: "Projects", k: "section", href: "#work" },
   { t: "Recognition", k: "section", href: "#recognition" },
+  { t: "Ask the radio", k: "section", href: "#console" },
   { t: "Skills", k: "section", href: "#skills" },
   { t: "Get in touch", k: "section", href: "#contact" },
   { t: "Plain view", k: "page", href: "/plain" },
@@ -277,6 +279,25 @@ export default function Home() {
                   <p>{f.text}</p>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="console" className="console" data-ch="6" data-console="">
+        <div className="con-track">
+          <div className="con-stage">
+            <div className="shell con">
+              <div className="intro">
+                <Kicker n="06" path="~/radio-hut" />
+                <h2 className="h-ch">Ask the console</h2>
+                <p className="lede">
+                  The camera moves in on the hut’s radio. Press a preset or type a question, or keep scrolling.
+                </p>
+              </div>
+              <div className="term-wrap">
+                <Radio />
+              </div>
             </div>
           </div>
         </div>

@@ -153,6 +153,12 @@ a.prow:hover .pn{color:var(--primary)}
 .intro{opacity:var(--intro,1)}
 .term-wrap{opacity:var(--con,1);transform:translateY(calc((1 - var(--con,1)) * 24px))}
 .is-live .console[data-on="0"] .term-wrap{pointer-events:none}
+.console{position:relative}
+.term-wrap{position:relative}
+/* the radio as HTML controls: hidden from sight, there for keyboards and screen readers; the 3D set is what shows */
+.radio.is-sr{position:absolute!important;left:0;top:0;width:1px!important;height:1px!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.radio.is-sr input{font-size:16px}
+.r-tag{display:block}
 .term{background:rgba(10,10,10,.9);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;box-shadow:0 40px 90px -40px #000}
 .scr{min-height:200px;padding:20px 20px 12px;font-family:var(--font-mono);font-size:14px;line-height:22px}
 .scr p{margin:0 0 12px}

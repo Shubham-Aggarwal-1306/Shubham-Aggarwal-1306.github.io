@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cameraAt, landingTop, LAND_ABOVE, type Section } from "./sectionMap";
+import { cameraAt, consoleAt, consoleLanding, landingTop, LAND_ABOVE, type Section } from "./sectionMap";
 
 const VH = 900;
 // ten sections, each two screens tall, one per shot
@@ -87,5 +87,49 @@ describe("menu links land on the words", () => {
 
   it("never lands above the page", () => {
     expect(landingTop({ top: 0, height: 900, wordsTop: 20, wordsHeight: 100 }, VH)).toBe(0);
+  });
+});
+
+describe("flying in to the radio", () => {
+  // the hut's section is 3.4 screens tall; the radio stays in view while it scrolls past
+  const hut = { k: 6, top: 10000, height: 3060 };
+  const span = hut.height - VH;
+  const at = (qq: number) => hut.top + qq * span;
+
+  it("is not in charge outside its own section", () => {
+    expect(consoleAt(hut, hut.top - VH, VH)).toBeNull();
+    expect(consoleAt(hut, hut.top + hut.height, VH)).toBeNull();
+  });
+
+  it("arrives from the flags with no zoom", () => {
+    const s = consoleAt(hut, hut.top - VH / 4, VH);
+    expect(s?.zoom).toBe(0);
+    expect(s?.c).toBeCloseTo(5.75);
+  });
+
+  it("has the whole radio in view by a third of the way in, and holds it", () => {
+    for (const qq of [0.36, 0.5, 0.6, 0.8, 0.87]) {
+      const s = consoleAt(hut, at(qq), VH)!;
+      expect(s.zoom).toBe(1);
+      expect(s.c).toBe(6);
+      expect(s.con).toBe(1);
+    }
+  });
+
+  it("fades the words out as the camera moves in", () => {
+    expect(consoleAt(hut, at(0), VH)!.intro).toBe(1);
+    expect(consoleAt(hut, at(0.3), VH)!.intro).toBe(0);
+  });
+
+  it("pulls back past the radar at the end, towards the stones", () => {
+    const s = consoleAt(hut, at(1), VH)!;
+    expect(s.zoom).toBe(0);
+    expect(s.c).toBeCloseTo(6.5);
+    expect(s.con).toBe(0);
+  });
+
+  it("lands inside the hut with the whole radio in view", () => {
+    const y = consoleLanding(hut, VH);
+    expect(consoleAt(hut, y, VH)!.zoom).toBe(1);
   });
 });
