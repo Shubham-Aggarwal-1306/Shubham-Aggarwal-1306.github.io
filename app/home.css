@@ -185,9 +185,6 @@ a.prow:hover .pn{color:var(--primary)}
 
 /* motion: headline rises as the storm passes; sections rise into view (scroll timelines run in Chrome) */
 @keyframes sa-rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
-.is-live .hero .ln{animation:sa-rise 900ms var(--ease-settle) both}
-.is-live .hero .ln:nth-child(1){animation-delay:2400ms}
-.is-live .hero .ln:nth-child(2){animation-delay:2520ms}
 .is-live .hero .lede,.is-live .hero .acts,.is-live .hero .k{animation:sa-rise 900ms var(--ease-settle) 2750ms both}
 .is-live .meta{animation:sa-rise 900ms var(--ease-settle) 3000ms both}
 @supports (animation-timeline: view()){
@@ -293,8 +290,6 @@ a.prow:hover .pn{color:var(--primary)}
 @supports (animation-timeline: view()){
   .is-live .rv{animation:sa-rise linear both;animation-timeline:view();animation-range:entry 15% cover 38%}
 }
-.is-live .hero .ln:nth-child(1){animation-delay:3000ms}
-.is-live .hero .ln:nth-child(2){animation-delay:3160ms}
 .is-live .hero .lede,.is-live .hero .acts{animation:sa-rise 1100ms var(--ease-settle) 3400ms both}
 .is-live .meta{animation:sa-rise 1100ms var(--ease-settle) 3700ms both}
 
@@ -374,14 +369,15 @@ a.prow:hover .pn{color:var(--primary)}
 /* ---------- Main board rules ---------- */
 
 a{color:#4ade80}a:not(.sa-btn):hover{color:#86efac}.sa-btn-primary,.sa-btn-primary:hover,.sa-btn-primary:focus-visible,.sa-btn-primary:active{color:#0a0a0a}.sa-btn-primary:hover{background:#86efac}.sa-btn-primary:active{background:#22c55e}.sa-btn:focus-visible{outline:none;box-shadow:0 0 0 2px #0a0a0a,0 0 0 4px #4ade80}
-/* Figures: large, clear, on a solid panel so no scene shows behind them (Dec 15 2026, his words: "this is not readable") */
-.figs{position:relative;z-index:2;background:#0a0a0a;border:1px solid #2a2a2a;border-radius:12px;padding:4px 28px 28px;box-shadow:0 0 0 24px rgba(10,10,10,.6)}
-.fig{padding:28px 24px 0 0}
-.fig b{display:block;font-family:var(--font-mono);font-weight:700;font-size:clamp(36px,4.4vw,64px)!important;line-height:1.05;letter-spacing:-.03em;color:#f5f5f5}
-.fig span{display:block;margin-top:12px;font-family:var(--font-sans);font-size:16px;line-height:24px;color:#c9c9c9}
-@media (max-width:700px){.figs{padding:4px 18px 18px}.fig b{font-size:clamp(30px,8.4vw,44px)!important}.fig span{font-size:14px;line-height:22px}}
+/* Figures as the design shows them (Dec 15 2026, his screenshots: "Picture 1 is pr 5 preview and picture 2 is design"): no box (his words: "can we do without the boxes and shadow for content?"), a thin line under the heading, then four even columns of a small semibold number with its label under it */
+.figs{position:relative;z-index:2}
+#impact .figs{grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--border)}
+#impact .fig{min-width:0;padding:40px 24px 0 0}
+#impact .fig b{display:block;font-family:var(--font-sans);font-weight:600;font-size:17px!important;line-height:24px;letter-spacing:-.02em;color:#f5f5f5;overflow-wrap:anywhere}
+#impact .fig span{display:block;max-width:none;margin-top:10px;font-family:var(--font-sans);font-size:16px;line-height:24px;color:#c9c9c9}
+@media (max-width:700px){#impact .figs{grid-template-columns:repeat(2,minmax(0,1fr))}#impact .fig{padding:28px 16px 0 0}#impact .fig b{font-size:16px!important}#impact .fig span{font-size:14px;line-height:22px}}
 /* Closing screen above the footer (Dec 15 2026, his words: "this page feels too empty we can add some cotent to it") */
-.ch.foot .end{position:relative;z-index:2;max-width:760px;margin:0 0 88px;padding:40px 40px 36px;background:rgba(10,10,10,.9);border:1px solid #2a2a2a;border-radius:12px}
+.ch.foot .end{position:relative;z-index:2;max-width:760px;margin:0 0 88px}
 .end-line{margin:0;font-family:var(--font-mono);font-weight:700;font-size:clamp(32px,3.6vw,52px);line-height:1.05;letter-spacing:-.03em;color:#f5f5f5}
 .end-sub{margin:16px 0 0;font-family:var(--font-sans);font-size:18px;line-height:28px;color:#c9c9c9;max-width:32em}
 .end-cols{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:24px;margin-top:40px;padding-top:28px;border-top:1px solid #2a2a2a}
@@ -390,7 +386,7 @@ a{color:#4ade80}a:not(.sa-btn):hover{color:#86efac}.sa-btn-primary,.sa-btn-prima
 .end-cols li{font-family:var(--font-sans);font-size:15px;line-height:28px;color:#d9d9d9}
 .end-a{color:#d9d9d9;text-decoration:none;border-bottom:1px solid #3a3a3a}
 .end-a:hover{color:#4ade80;border-color:#4ade80}
-@media (max-width:700px){.ch.foot .end{padding:28px 20px 24px;margin-bottom:56px}.end-cols{grid-template-columns:1fr 1fr}.end-cols>div:first-child{grid-column:1/-1}.end-sub{font-size:16px;line-height:26px}}
+@media (max-width:700px){.ch.foot .end{margin-bottom:56px}.end-cols{grid-template-columns:1fr 1fr}.end-cols>div:first-child{grid-column:1/-1}.end-sub{font-size:16px;line-height:26px}}
 /* Storm intro (Dec 15 2026, his words: "strom animation should cover the screen width including the header and the main screen should come after that"):
    the menu and the words wait off screen, the scroll is held, then they come in once the storm has passed */
 .nav button.nl{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
@@ -425,15 +421,18 @@ html.sa-lock,html.sa-lock body{overflow:hidden!important;overscroll-behavior:non
 .jump li a:hover,.jump li a:focus-visible{background:#132018;color:#4ade80;outline:none}
 .jump li a small{color:#6f6f6f;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
 .jump-f{display:flex;justify-content:space-between;padding:10px 18px;border-top:1px solid #222;font-size:11px;color:#6a6a6a;letter-spacing:.04em}
-/* Readable panel (Dec 15 2026, his words: "improve the alignment and font color for better readability"): every text list that sits over the scene gets the same solid panel as the stats and the recommendations, so no ASCII shows through the words */
-.rp{position:relative;z-index:2;max-width:860px;background:rgba(10,10,10,.94);border:1px solid #2a2a2a;border-radius:12px;padding:8px 28px;box-shadow:0 0 0 24px rgba(10,10,10,.55);text-shadow:none}
-.rp.rows{border-top:1px solid #2a2a2a}
+/* Readable words without boxes (Dec 15 2026). His words: "improve the alignment and font color for better readability",
+   then "can we do without the boxes and shadow for content?". So no panel, border or drop shadow: each block of words
+   gets a soft dark pool behind it that fades out on every side (no edge), plus the text shadow, so the scene stays
+   dim behind the words and open everywhere else. */
+.rp{position:relative;z-index:2;max-width:860px}
 .rp.rows>:last-child,.rp.awards>:last-child{border-bottom:0}
 .col.full .rp{max-width:980px}
-.skills.rp,.edu.rp{padding:24px 28px}
-.edu.rp{margin-top:32px}
-.awards.rp{padding:0 28px}
-@media (max-width:700px){.rp{padding:4px 18px;box-shadow:0 0 0 12px rgba(10,10,10,.55)}}
+.edu.rp{margin-top:40px}
+.col.wide,.col.full,.ch.foot .end{isolation:isolate}
+.col.wide::before,.col.full::before,.ch.foot .end::before{content:"";position:absolute;inset:-120px -160px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(10,10,10,.9) 0%,rgba(10,10,10,.84) 62%,rgba(10,10,10,0) 100%)}
+.ch.foot .end-cols,.ch.foot .end{text-shadow:0 1px 2px rgba(10,10,10,.95),0 0 18px rgba(10,10,10,.85)}
+@media (max-width:700px){.col.wide::before,.col.full::before,.ch.foot .end::before{inset:-72px -40px}}
 @media (max-width:700px){.nav .jmp kbd{display:none}.skipi{right:16px;bottom:16px}}
 /* Fix 5: the light version on a slow device or without WebGL */
 .is-light .w-live,.is-light .veil.is-fixed,.is-light .nav-live,.is-light .home{display:none!important}
@@ -463,3 +462,14 @@ html.sa-lock,html.sa-lock body{overflow:hidden!important;overscroll-behavior:non
 .plain .pl-proof{margin:6px 0 0;font-family:var(--font-mono);font-size:12px;line-height:18px;color:#8a8a8a}
 .plain .pl-proof a{color:#4ade80}
 @media (max-width:700px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}.two{grid-template-columns:minmax(0,1fr);gap:40px}}
+/* The name types in once the storm has passed (Dec 15 2026, his words: "we can also animate shubham aggarwal getting typed in").
+   A block caret rides after the newest letter, then the hero's blinking cursor takes over at the end. */
+.typed{--t0:250ms;--tstep:80ms;--tend:calc(var(--t0) + 15 * var(--tstep))}
+.typed .tc{position:relative}
+.is-live .typed .tc{opacity:0;animation:sa-type 1ms linear calc(var(--t0) + var(--i) * var(--tstep)) forwards}
+.typed .tc::after{content:"";position:absolute;left:100%;top:.08em;width:.5em;height:.78em;background:var(--cursor);opacity:0;pointer-events:none}
+.is-live .typed .tc::after{animation:sa-caret var(--tstep) linear calc(var(--t0) + var(--i) * var(--tstep))}
+.is-live .typed .cw{opacity:0;animation:sa-type 1ms linear var(--tend) forwards}
+.is-live.is-storm .typed .tc,.is-live.is-storm .typed .tc::after,.is-live.is-storm .typed .cw{animation:none}
+@keyframes sa-type{to{opacity:1}}
+@keyframes sa-caret{from,to{opacity:1}}
