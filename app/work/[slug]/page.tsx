@@ -7,6 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageShell from "@/components/page/PageShell";
 import SiteNav from "@/components/SiteNav";
+import { PAGE_SOUND } from "@/lib/sound";
 import { PROFILE, PROJECTS } from "@/content";
 import { projectHref, projectPage } from "@/content/projectPage";
 import { isArtKey } from "@/components/world/art";
@@ -72,7 +73,7 @@ export default async function ProjectPage({ params }: Params) {
         <style>{NO_SCRIPT}</style>
       </noscript>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <PageShell art={slug} nav={<SiteNav base="/" />}>
+      <PageShell art={slug} nav={<SiteNav base="/" sound={PAGE_SOUND[slug]} />}>
         <header className="ch pg-hero" data-shot="0">
           <div className="shell">
             <div className="col wide">

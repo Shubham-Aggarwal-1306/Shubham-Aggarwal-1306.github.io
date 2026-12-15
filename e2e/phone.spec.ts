@@ -74,6 +74,8 @@ async function checkFits(page: Page, label: string) {
 }
 
 test("the radio fits a phone and answers a tap", async ({ page }, info) => {
+  // three screen sizes, each scanned point by point, on software WebGL
+  test.setTimeout(75_000);
   await open(page);
   test.skip(await page.locator(".lightv").count() > 0, "this browser can't draw the city here");
 

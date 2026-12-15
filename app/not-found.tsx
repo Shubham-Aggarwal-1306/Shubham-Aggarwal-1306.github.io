@@ -5,6 +5,7 @@ import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
 import LostScene from "@/components/lost/LostScene";
 import LostPath from "@/components/lost/LostPath";
+import SoundDirector from "@/components/sound/SoundDirector";
 
 export const metadata: Metadata = {
   title: "Lost at sea",
@@ -17,6 +18,7 @@ export default function NotFound() {
   return (
     <div className="site is-live">
       <SiteNav base="/" />
+      <SoundDirector place="lost" />
       <main className="ch lost">
         <div className="bg">
           <LostScene />

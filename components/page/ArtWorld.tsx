@@ -5,6 +5,8 @@
 // as the visitor scrolls, holding a shot while each section is read.
 import { useEffect, useRef } from "react";
 import { createStorm, STORM, type StormPhase } from "@/lib/storm";
+import { coverFrom } from "@/lib/sound";
+import { scene } from "@/components/sound/soundStore";
 import { pageProgress, pageShot, type ShotSection } from "@/lib/pageShot";
 import { createFrameCheck } from "@/lib/lightSwitch";
 import { createArtEngine, type ArtEngine } from "@/components/world/engine";
@@ -54,6 +56,7 @@ export default function ArtWorld({ art, onPhase, onNoGl, control, root }: Props)
     const tell = (ph: StormPhase) => {
       if (told.has(ph)) return;
       told.add(ph);
+      if (ph === "clear") scene.clearing();
       if (ph === "done") {
         try {
           window.localStorage.setItem(STORM.visitedKey, "1");
@@ -112,6 +115,7 @@ export default function ArtWorld({ art, onPhase, onNoGl, control, root }: Props)
         const t = (now - t0) / 1000;
         const gone = storm.go + storm.pass;
         const ph = storm.phase(t);
+        scene.cover = coverFrom(storm.sweep(t));
         if (ph !== "cover") tell("clear");
         if (ph === "done") tell("done");
         root.current?.style.setProperty("--veil", storm.veil(t).toFixed(3));
@@ -138,6 +142,7 @@ export default function ArtWorld({ art, onPhase, onNoGl, control, root }: Props)
       .finally(() => clearTimeout(wait));
 
     return () => {
+      scene.cover = 0;
       alive = false;
       clearTimeout(wait);
       cancelAnimationFrame(raf);

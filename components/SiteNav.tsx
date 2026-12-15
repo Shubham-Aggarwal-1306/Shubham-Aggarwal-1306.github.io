@@ -1,15 +1,18 @@
 // The menu. On the home page its links land on the sections; elsewhere they
 // go back to the home page and land there.
 import { PROFILE, mailto } from "@/content";
+import SoundSwitch from "@/components/sound/SoundSwitch";
 
 type Props = {
   /** "" on the home page, "/" on every other page. */
   base: "" | "/";
   /** Jump to is on the home page only. */
   jump?: boolean;
+  /** On a project page, its own sound, for the switch's tooltip. */
+  sound?: string;
 };
 
-export default function SiteNav({ base, jump = false }: Props) {
+export default function SiteNav({ base, jump = false, sound }: Props) {
   return (
     <nav className="nav nav-live" aria-label="Main">
       <div className="shell">
@@ -26,8 +29,9 @@ export default function SiteNav({ base, jump = false }: Props) {
         <a className="nl" href={`${base}#contact`}>
           Contact
         </a>
-        {jump && (
-          <span className="ctl">
+        <span className="ctl">
+          <SoundSwitch what={sound} />
+          {jump && (
             <button
               className="jmp"
               type="button"
@@ -37,8 +41,8 @@ export default function SiteNav({ base, jump = false }: Props) {
             >
               Jump to <kbd>⌘K</kbd>
             </button>
-          </span>
-        )}
+          )}
+        </span>
         <a className="sa-btn sa-btn-primary" href={mailto()}>
           Email me
         </a>
