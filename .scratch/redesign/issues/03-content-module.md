@@ -1,6 +1,6 @@
 # 03: Content module
 
-**Status:** ready-for-agent
+**Status:** done (PR A)
 
 **Pull request:** PR A
 
@@ -8,7 +8,7 @@
 
 **Blocked by:** Tickets 01.
 
-- [ ] Profile, contact, stats, impact, experience, projects, production notes, proof, recognition, recommendations, writing, skills and education are in the module
-- [ ] Every engineering project has role, dates, team and stack
-- [ ] No placeholder text, no founder or owner wording, no internal repo or hosting details
-- [ ] Facts match the approved canvas
+- [x] Profile, contact, stats, impact, experience, projects, production notes, proof, recognition, recommendations, writing, skills and education are in the module
+- [x] Every engineering project has role, dates, team and stack
+- [x] No placeholder text, no founder or owner wording, no internal repo or hosting details
+- [x] Facts match the approved canvas

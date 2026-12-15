@@ -1,6 +1,6 @@
 # 02: Tokens, fonts and logo
 
-**Status:** ready-for-agent
+**Status:** done (PR A)
 
 **Pull request:** PR A
 
@@ -8,7 +8,7 @@
 
 **Blocked by:** Tickets 01.
 
-- [ ] Every token in the design system's tokens.json appears in the CSS with the same value, checked by a test
-- [ ] Fonts load from the site itself, not a font service
-- [ ] The mark is drawn from one 8 by 5 cell map; the favicon is the mark on a Night square
-- [ ] The blue SA favicon and SA nav text are gone
+- [x] Every token in the design system's tokens.json appears in the CSS with the same value, checked by a test
+- [x] Fonts load from the site itself, not a font service
+- [x] The mark is drawn from one 8 by 5 cell map; the favicon is the mark on a Night square
+- [x] The blue SA favicon and SA nav text are gone

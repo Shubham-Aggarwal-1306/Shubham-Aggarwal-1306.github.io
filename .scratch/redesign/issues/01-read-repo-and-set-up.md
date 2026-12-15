@@ -1,6 +1,6 @@
 # 01: Read the repo and set up
 
-**Status:** ready-for-agent
+**Status:** done (PR A)
 
 **Pull request:** PR A
 
@@ -8,7 +8,7 @@
 
 **Blocked by:** None (can start immediately).
 
-- [ ] Next.js version, router and packages recorded in the spec
-- [ ] `npm test` runs Vitest; `npm run test:e2e` runs Playwright
-- [ ] CI runs typecheck, unit tests, build and the browser smoke test on every PR
-- [ ] Agent notes say where specs, tickets and domain docs live
+- [x] Next.js version, router and packages recorded in the spec
+- [x] `npm test` runs Vitest; `npm run test:e2e` runs Playwright
+- [x] CI runs typecheck, unit tests, build and the browser smoke test on every PR
+- [x] Agent notes say where specs, tickets and domain docs live
