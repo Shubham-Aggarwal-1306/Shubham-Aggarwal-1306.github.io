@@ -414,6 +414,7 @@ export const WRITING: Post[] = [
     summary:
       "Cheapest Claude model, answers from this page only, a log for repeat questions, and the limits that keep it to a few dollars a month.",
     where: "On this site",
+    href: "/how-the-radio-works",
   },
   {
     title: "AI Didn’t Kill Software Engineering. It Killed the Easy Way In.",

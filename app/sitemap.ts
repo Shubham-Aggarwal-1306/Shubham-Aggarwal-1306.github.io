@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 import { PROJECTS } from "@/content";
 import { projectHref } from "@/content/projectPage";
+import { RADIO_PAGE } from "@/content/radioPage";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -23,5 +24,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
+    {
+      url: `${SITE_URL}${RADIO_PAGE.path}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
   ];
 }

@@ -18,6 +18,7 @@ import {
   type Project,
 } from "@/content";
 import { detailsOf } from "@/content/projectPage";
+import { RADIO_PAGE } from "@/content/radioPage";
 
 const abs = (base: string, href: string) => (/^https?:|^mailto:/.test(href) ? href : `${base}${href}`);
 
@@ -26,6 +27,9 @@ const link = (base: string, l: Link) =>
   `[${l.label}](${l.href.startsWith("#") ? `${base}/index.md` : abs(base, l.href)})${l.note ? `: ${l.note}` : ""}`;
 
 const projectMd = (base: string, slug: string) => `${base}/work/${slug}.md`;
+
+/** A post on this site links to its own Markdown copy; one elsewhere links out. */
+const postMd = (base: string, href: string) => (href.startsWith("/") ? `${base}${href}.md` : href);
 
 const join = (blocks: (string | false | undefined)[]) =>
   blocks.filter((b): b is string => !!b).join("\n\n") + "\n";
@@ -61,7 +65,7 @@ export function homeMarkdown(base: string): string {
     "## Projects",
     list(PROJECTS.map((p) => `[${p.name}](${projectMd(base, p.slug)}): ${p.kind}. ${p.line}`)),
     LIVE_WRITING.length > 0 && "## Writing",
-    LIVE_WRITING.length > 0 && list(LIVE_WRITING.map((w) => `[${w.title}](${w.href}) (${w.where}): ${w.summary}`)),
+    LIVE_WRITING.length > 0 && list(LIVE_WRITING.map((w) => `[${w.title}](${postMd(base, w.href!)}) (${w.where}): ${w.summary}`)),
     "## Recognition",
     list(FLAGS.map((f) => `**${f.title}**: ${f.text}`)),
     "### Recommendations on LinkedIn",
@@ -114,15 +118,39 @@ export function llmsTxt(base: string): string {
     list([
       `[Home](${base}/index.md): about, impact, experience, projects, recognition, skills, education and contact`,
       ...PROJECTS.map((p) => `[${p.name}](${projectMd(base, p.slug)}): ${p.line}`),
+      `[${RADIO_PAGE.title}](${base}${RADIO_PAGE.path}.md): how the AI radio on the site answers, what it costs and what it keeps`,
     ]),
     "## Contact",
     list([`Email: ${CONTACT.email}`, ...CONTACT.links.map((l) => link(base, l))]),
   ]);
 }
 
+/** "How the radio works" as Markdown. */
+export function radioMarkdown(base: string): string {
+  const P = RADIO_PAGE;
+  return join([
+    `# ${P.title}`,
+    `> ${P.lede}`,
+    "## What happens when you ask",
+    P.flow.map((f, i) => `${i + 1}. **${f.name}**: ${f.text}${"out" in f ? ` (${f.out})` : ""}`).join("\n"),
+    P.fallback,
+    "## The pieces",
+    list(P.pieces.map((p) => `${p.dt}: ${p.dd}`)),
+    "## What it won’t do",
+    P.refusal,
+    `> ${P.setLine}`,
+    "## What it costs",
+    list(P.cost.map((c) => `${c.n} ${c.text}`)),
+    "## Privacy",
+    P.privacy,
+    `Ask it on the [home page](${base}/#console), or read the [home page](${base}/index.md) of ${PROFILE.name}.`,
+  ]);
+}
+
 /** The Markdown copy for a site path, or null when there is none. */
 export function markdownFor(base: string, path: string): string | null {
   if (path === "/" || path === "/index" || path === "/plain") return homeMarkdown(base);
+  if (path === RADIO_PAGE.path) return radioMarkdown(base);
   const m = /^\/work\/([a-z0-9-]+)$/.exec(path);
   const p = m && PROJECTS.find((x) => x.slug === m[1]);
   return p ? projectMarkdown(base, p) : null;

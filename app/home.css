@@ -581,3 +581,36 @@ html.sa-lock,html.sa-lock body{overflow:hidden!important;overscroll-behavior:non
   .w-d{grid-row:3}
   .writing{margin-top:56px}
 }
+
+/* "How the radio works" (step F, ticket 25): the RadioWorks board on the canvas */
+.rw{background:#0a0a0a;color:#e6e6e6;font-family:var(--font-sans);padding:160px 0 120px;min-height:100vh}
+.rw-h{margin:0;font-family:var(--font-mono);font-weight:700;font-size:clamp(44px,6vw,88px);line-height:1;letter-spacing:-.04em;color:#f5f5f5}
+.rw-lede{margin-top:24px;max-width:40em;color:#d9d9d9}
+.rw-meta{margin:20px 0 0;font-family:var(--font-mono);font-size:13px;color:#8a8a8a}
+.rw-sec{margin-top:88px}
+.rw-sec h2{margin:0 0 20px;font-family:var(--font-mono);font-weight:700;font-size:32px;line-height:38px;letter-spacing:-.02em;color:#f5f5f5}
+.rw-p{margin:16px 0 0;font-size:17px;line-height:28px;color:#c9c9c9;max-width:44em}
+.rw-flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:8px 0 0;padding:0;list-style:none;border:1px solid #2a2a2a;border-radius:12px;overflow:hidden}
+.rw-flow>li{position:relative;padding:20px 18px 22px;border-right:1px solid #2a2a2a;background:#0d0d0d}
+.rw-flow>li:last-child{border-right:0}
+.rw-flow>li::after{content:"→";position:absolute;right:-9px;top:20px;z-index:2;width:18px;text-align:center;background:#0a0a0a;color:#4ade80;font-family:var(--font-mono);font-size:14px}
+.rw-flow>li:last-child::after{display:none}
+.rw-flow small{display:block;font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7a7a7a}
+.rw-flow b{display:block;margin-top:8px;font-family:var(--font-mono);font-weight:500;font-size:15px;line-height:20px;color:#f5f5f5}
+.rw-flow span{display:block;margin-top:8px;font-size:13px;line-height:20px;color:#a9a9a9}
+.rw-flow em{display:block;margin-top:12px;font-style:normal;font-family:var(--font-mono);font-size:11px;line-height:16px;color:#4ade80}
+.rw-flow em.off{color:#ffa733}
+.rw-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;margin:0;border-top:1px solid #2a2a2a}
+.rw-facts>div{padding:20px 0;border-bottom:1px solid #2a2a2a}
+.rw-facts dt{font-family:var(--font-mono);font-size:13px;color:#9a9a9a}
+.rw-facts dd{margin:8px 0 0;font-size:17px;line-height:27px;color:#e6e6e6}
+.rw-quote{margin:20px 0 0;padding:18px 20px;border-left:2px solid #4ade80;background:#0d130f;font-family:var(--font-mono);font-size:15px;line-height:24px;color:#d9f7e3}
+.rw-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.rw-nums>div{padding:22px;border:1px solid #2a2a2a;border-radius:12px;background:#0d0d0d}
+.rw-nums b{display:block;font-family:var(--font-mono);font-weight:700;font-size:40px;line-height:1.05;color:#f5f5f5}
+.rw-nums span{display:block;margin-top:10px;font-size:14px;line-height:22px;color:#a9a9a9}
+.rw-acts{display:flex;flex-wrap:wrap;align-items:center;gap:24px;margin:32px 0 0}
+.intro .howr{display:inline-block;margin-top:16px;font-family:var(--font-mono);font-size:14px}
+.radio-note{margin:14px 0 0;font-size:13px;line-height:20px;color:#8a9a90;max-width:44em}
+@media (max-width:900px){.rw{padding-top:120px}.rw-flow{grid-template-columns:1fr 1fr}.rw-flow>li{border-bottom:1px solid #2a2a2a}.rw-flow>li::after{display:none}.rw-facts{grid-template-columns:1fr}.rw-nums{grid-template-columns:1fr 1fr}.rw-nums b{font-size:32px}}
+@media (max-width:560px){.rw-flow{grid-template-columns:1fr}.rw-flow>li{border-right:0}}

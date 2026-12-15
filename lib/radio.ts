@@ -6,8 +6,9 @@
 // His words Dec 15 2026: "the console seems out of design ... we can highlight
 // the raido and have that as the console itself", and "I want the radio to
 // come in focus with the scroll and that three js component itself should be
-// interactable". Until the AI answers land (build plan step F) every answer
-// is a saved one, written from this page's own facts.
+// interactable". Presets answer at once from this page's own facts; a typed
+// question goes to /api/radio (build plan step F), which answers from the log,
+// with Claude, or, when anything fails, with the saved answer below.
 
 export type Station = {
   /** The preset's name, and the question a press of it asks. */
@@ -76,8 +77,33 @@ export const RADIO = {
   greeting: "Ask about my work, or keep scrolling.",
 } as const;
 
-/** Where a line on the screen came from. */
-export type Source = "saved" | "log";
+/**
+ * Where an answer came from: written just now by Claude, from the answer log
+ * (asked before, and every preset), or the saved answer when the AI is off.
+ */
+export type Source = "live" | "log" | "offline";
+
+/** What the radio sends a typed question to; resolves to the answer and where it came from. */
+export type Fetcher = (q: string) => Promise<{ a: string; src: Source }>;
+
+/** The client waits this long for /api/radio before it gives the saved answer. */
+export const RX_TIMEOUT_MS = 12_000;
+
+/** Asks /api/radio, on the same site; any failure is the caller's to catch. */
+export const askServer: Fetcher = async (q) => {
+  const res = await fetch("/api/radio", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ q }),
+    signal: AbortSignal.timeout(RX_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`radio ${res.status}`);
+  const j = (await res.json()) as { a?: unknown; src?: unknown };
+  if (typeof j.a !== "string" || !j.a || (j.src !== "live" && j.src !== "log" && j.src !== "offline")) {
+    throw new Error("radio: bad answer");
+  }
+  return { a: j.a, src: j.src };
+};
 
 /** One line on the screen; n stays the same while it is shown. */
 export type Line = { n: number; q: boolean; t: string; src?: Source };
@@ -92,6 +118,8 @@ export type RadioState = {
   st: number;
   /** Transmitting: the lamp burns. */
   tx: boolean;
+  /** Receiving: waiting on an answer to a typed question; the TX line is locked. */
+  rx: boolean;
   /** Goes up on every change. */
   v: number;
 };
@@ -127,10 +155,9 @@ export type Radio = {
   next(): void;
 };
 
-export function createRadio(): Radio {
-  let s: RadioState = { q: "", log: [{ n: 0, q: false, t: RADIO.greeting }], err: false, st: 0, tx: false, v: 0 };
+export function createRadio(fetcher: Fetcher = askServer): Radio {
+  let s: RadioState = { q: "", log: [{ n: 0, q: false, t: RADIO.greeting }], err: false, st: 0, tx: false, rx: false, v: 0 };
   const fns = new Set<(s: RadioState) => void>();
-  const seen = new Set<string>();
   let n = 0;
   let txTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -138,25 +165,50 @@ export function createRadio(): Radio {
     s = { ...s, ...p, v: s.v + 1 };
     fns.forEach((f) => f(s));
   };
-
-  const ask = (q: string) => {
-    if (!q.trim()) {
-      set({ err: true });
-      return;
-    }
-    const m = match(q);
-    const key = norm(q);
-    const src: Source = seen.has(key) ? "log" : "saved";
-    seen.add(key);
-    const log = [...s.log, { n: ++n, q: true, t: `› ${q.trim()}` }, { n: ++n, q: false, t: m.answer, src }].slice(-RADIO.keep);
-    set({ q: "", err: false, log, st: m.station, tx: true });
+  const add = (...lines: Omit<Line, "n">[]) => [...s.log, ...lines.map((l) => ({ ...l, n: ++n }))].slice(-RADIO.keep);
+  const settle = () => {
     clearTimeout(txTimer);
     txTimer = setTimeout(() => set({ tx: false }), RADIO.txMs);
   };
 
+  /** A preset: answered at once from this page, the way the log would. */
+  const preset = (i: number) => {
+    if (s.rx) return;
+    const st = STATIONS[i];
+    set({ q: "", err: false, log: add({ q: true, t: `› ${st.key}` }, { q: false, t: st.answer, src: "log" }), st: i, tx: true });
+    settle();
+  };
+
+  /** A typed question: sent to the server, with the saved answer when that fails. */
+  const ask = (q: string) => {
+    if (s.rx) return;
+    const t = q.trim();
+    if (!t) {
+      set({ err: true });
+      return;
+    }
+    const m = match(t);
+    set({ q: "", err: false, log: add({ q: true, t: `› ${t}` }), st: m.station, tx: true, rx: true });
+    clearTimeout(txTimer);
+    const done = (a: string, src: Source) => {
+      set({ rx: false, log: add({ q: false, t: a, src }) });
+      settle();
+    };
+    let p: Promise<{ a: string; src: Source }>;
+    try {
+      p = fetcher(t);
+    } catch (e) {
+      p = Promise.reject(e);
+    }
+    p.then(
+      (r) => done(r.a, r.src),
+      () => done(m.answer, "offline"),
+    );
+  };
+
   const tune = (i: number) => {
-    const n = STATIONS.length;
-    ask(STATIONS[((i % n) + n) % n].key);
+    const k = STATIONS.length;
+    preset(((i % k) + k) % k);
   };
 
   return {
@@ -166,6 +218,7 @@ export function createRadio(): Radio {
       return () => fns.delete(fn);
     },
     type(q) {
+      if (s.rx) return;
       set({ q, err: false });
     },
     send() {

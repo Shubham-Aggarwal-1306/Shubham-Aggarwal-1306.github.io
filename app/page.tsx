@@ -37,6 +37,7 @@ const JUMP: JumpItem[] = [
   { t: "Ask the radio", k: "section", href: "#console" },
   { t: "Skills", k: "section", href: "#skills" },
   { t: "Get in touch", k: "section", href: "#contact" },
+  { t: "How the radio works", k: "page", href: "/how-the-radio-works" },
   { t: "Plain view", k: "page", href: "/plain" },
 ];
 
@@ -244,7 +245,7 @@ export default function Home() {
                 <h3 className="h-sub">Writing</h3>
                 <div className="rows rp">
                   {LIVE_WRITING.map((w) => (
-                    <a key={w.title} className="wrow rv" href={w.href} {...ext}>
+                    <a key={w.title} className="wrow rv" href={w.href} {...(w.href?.startsWith("/") ? {} : ext)}>
                       <span className="w-t">{w.title}</span>
                       <span className="w-tag">{w.where}</span>
                       <p className="w-d">{w.summary}</p>
@@ -284,6 +285,13 @@ export default function Home() {
                 <h2 className="h-ch">Ask the console</h2>
                 <p className="lede">
                   The camera moves in on the hut’s radio. Press a preset or type a question, or keep scrolling.
+                </p>
+                <Link className="sa-link howr" href="/how-the-radio-works">
+                  How the radio works →
+                </Link>
+                <p className="radio-note">
+                  Answers are written by Claude from this page. Questions are kept only in the answer log, never with who
+                  asked.
                 </p>
               </div>
               <div className="term-wrap">
@@ -367,6 +375,11 @@ export default function Home() {
                       </Link>
                     </li>
                   ))}
+                  <li>
+                    <Link className="end-a" href="/how-the-radio-works">
+                      How the radio works
+                    </Link>
+                  </li>
                   {LIVE_WRITING.length > 0 && (
                     <li>
                       <a className="end-a" href="#writing">
