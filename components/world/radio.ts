@@ -7,6 +7,7 @@
 // ASCII pass from afar, and a sharp one in its own scene, drawn on top once
 // the camera is close, which takes clicks and shows the answers.
 import * as THREE from "three";
+import type { RadioBox } from "@/lib/radioFrame";
 import { OFF_BAND, STATIONS, type RadioState } from "@/lib/radio";
 
 /** A part of the radio under the pointer. */
@@ -18,8 +19,8 @@ export type RadioKit = {
   /** The sharp copy's own scene, drawn over the ASCII. */
   ov: THREE.Scene;
   hits: THREE.Object3D[];
-  /** The layout in use: its width and height in world units. */
-  size(): { W: number; H: number };
+  /** The layout in use: its size in world units, and where its screen and transmit key sit. */
+  size(): RadioBox;
   st: RadioState;
   focus: RadioFocus;
   hover: Hit | null;
@@ -419,7 +420,16 @@ export function createRadioKit(
   const sizeScreen = (cssW: number, dpr: number) => {
     if (!sharp) return false;
     const cw = Math.max(512, Math.min(2048, Math.round(cssW * dpr)));
-    if (scr.cv && Math.abs(cw - scr.cv.width) / scr.cv.width < 0.12) return false;
+    // the screen is first measured while the camera is still far off, so its
+    // type scale follows the size it shows at now, even when the canvas itself
+    // is kept (it is never under 512 pixels wide). Without this the words were
+    // drawn for a tiny screen and came out three times too big on a phone.
+    if (scr.cv && Math.abs(cw - scr.cv.width) / scr.cv.width < 0.12) {
+      if (Math.abs(cssW - scr.cssW) / Math.max(1, scr.cssW) < 0.06) return false;
+      scr.k = scr.cv.width / Math.max(1, cssW);
+      scr.cssW = cssW;
+      return true;
+    }
     scr.cv = mk(cw, Math.round((cw * L.scr[3]) / L.scr[2]));
     scr.k = cw / Math.max(1, cssW);
     scr.cssW = cssW;
@@ -430,7 +440,19 @@ export function createRadioKit(
     const out: string[] = [];
     s.split(/\n/).forEach((para) => {
       let line = "";
+      // a word wider than the screen is broken across lines, never clipped
+      const words: string[] = [];
       para.split(" ").forEach((wd) => {
+        let rest = wd;
+        while (rest.length > 1 && x.measureText(rest).width > maxW) {
+          let n = rest.length - 1;
+          while (n > 1 && x.measureText(rest.slice(0, n)).width > maxW) n--;
+          words.push(rest.slice(0, n));
+          rest = rest.slice(n);
+        }
+        words.push(rest);
+      });
+      words.forEach((wd) => {
         const t = line ? `${line} ${wd}` : wd;
         if (x.measureText(t).width > maxW && line) {
           out.push(line);
@@ -474,7 +496,9 @@ export function createRadioKit(
     x.textAlign = "left";
     x.font = `500 ${fs * 0.72}px ${FONT}`;
     x.fillStyle = "#3f7a55";
-    x.fillText("RX · answers from this page only", pad, pad * 0.75);
+    // the heading shortens rather than running off the screen
+    const head = ["RX · answers from this page only", "RX · from this page", "RX"].find((c) => x.measureText(c).width <= w - pad * 2) ?? "RX";
+    x.fillText(head, pad, pad * 0.75);
     // the TX line
     const txH = fs * 2.3;
     const txY = h - pad - txH;
@@ -575,7 +599,7 @@ export function createRadioKit(
   const R: RadioKit = {
     ov,
     hits: [],
-    size: () => ({ W: L.W, H: L.H }),
+    size: () => ({ W: L.W, H: L.H, scr: L.scr, key: L.key }),
     st: st0,
     focus: { preset: -1, input: false, key: false },
     hover: null,

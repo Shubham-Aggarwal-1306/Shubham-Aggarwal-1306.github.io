@@ -1,7 +1,7 @@
 // The engine: the 3D city drawn to a small target, then an ASCII pass in the
 // brand greens. Ported from the approved canvas (World board, Dec 15 2026).
 import * as THREE from "three";
-import { createCity, type City } from "./city";
+import { createCity, type City, type RadioView } from "./city";
 import { createArt, type ArtKey } from "./art";
 import { DIAL_STOPS, type Hit, type RadioKit } from "./radio";
 
@@ -17,6 +17,8 @@ export type Frame = {
   zoom: number;
   /** 0 to 1: the sharp radio drawn over the ASCII. */
   radio: number;
+  /** The part of the canvas that shows, and whether the visitor is typing to the radio. */
+  view?: RadioView;
 };
 
 export type Engine = {
@@ -25,8 +27,8 @@ export type Engine = {
   frame(f: Frame): void;
   /** The radio set in the hut: the console. */
   readonly radio: RadioKit;
-  /** Which part of the radio is under a point on the canvas (CSS pixels), or null. */
-  pick(x: number, y: number): Hit | null;
+  /** Which part of the radio is under a point on the canvas (CSS pixels), or null. A slop also takes the nearest part within that many pixels. */
+  pick(x: number, y: number, slop?: number): Hit | null;
   dispose(): void;
 };
 
@@ -239,6 +241,17 @@ function createPass(canvas: HTMLCanvasElement, font: string): Pass {
   return P;
 }
 
+const RING: [number, number][] = [
+  [0, -1],
+  [0, 1],
+  [-1, 0],
+  [1, 0],
+  [-0.7, -0.7],
+  [0.7, -0.7],
+  [-0.7, 0.7],
+  [0.7, 0.7],
+];
+
 /** The camera sits off centre so the subject is right of the words on wide screens. */
 function offset(P: Pass, off: number) {
   if (off !== 0) P.camera.setViewOffset(P.w, P.h, off * P.w, 0, P.w, P.h);
@@ -262,7 +275,7 @@ export function createEngine(canvas: HTMLCanvasElement, font: string): Engine {
     frame(f) {
       city.update(f.t);
       if (f.zoom > 0 || f.radio > 0) city.radio.useLayout(camera.aspect < 0.9 ? "tall" : "wide");
-      city.pose(camera, f.ch, f.zoom);
+      city.pose(camera, f.ch, f.zoom, f.view);
       // the subject sits right of the words on wide screens; centred on phones and once the radio is close
       offset(P, P.phone ? 0 : -0.17 * (1 - Math.min(1, f.zoom * 1.4)));
       city.flash(f.sweep > 0.2 && f.sweep < 1.8 ? (Math.sin(f.t * 7.3) > 0.97 ? 1 : 0) : 0);
@@ -273,11 +286,21 @@ export function createEngine(canvas: HTMLCanvasElement, font: string): Engine {
       R.tick(f, camera, { w: P.w, dpr: P.dpr, phone: P.phone });
       if (R.fade > 0.01) P.over(R.ov);
     },
-    pick(x, y) {
+    pick(x, y, slop = 0) {
       const R = city.radio;
       if (R.fade < 0.5) return null;
-      ray.setFromCamera(ndc.set((x / P.w) * 2 - 1, -(y / P.h) * 2 + 1), camera);
-      const h = ray.intersectObjects(R.hits, false)[0];
+      // a fingertip is wider than a mouse: try the point, then a ring round it
+      const at = (px: number, py: number) => {
+        ray.setFromCamera(ndc.set((px / P.w) * 2 - 1, -(py / P.h) * 2 + 1), camera);
+        return ray.intersectObjects(R.hits, false)[0];
+      };
+      let h = at(x, y);
+      for (let r = slop / 2; !h && slop > 0 && r <= slop; r += slop / 2) {
+        for (const [dx, dy] of RING) {
+          h = at(x + dx * r, y + dy * r);
+          if (h) break;
+        }
+      }
       if (!h) return null;
       const k = h.object.userData.kind as Hit["kind"];
       if (k === "dial") {

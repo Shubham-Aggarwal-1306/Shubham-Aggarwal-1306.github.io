@@ -4,6 +4,11 @@
 // city is the same on every visit.
 import * as THREE from "three";
 import { createRadioKit, type RadioKit } from "./radio";
+import { radioShot, type Band } from "@/lib/radioFrame";
+
+/** The part of the screen the radio is framed into, and whether the visitor is typing. */
+export type RadioView = { band: Band; typing: boolean };
+const FULL: RadioView = { band: { top: 0, bottom: 1 }, typing: false };
 
 export type City = {
   scene: THREE.Scene;
@@ -15,8 +20,8 @@ export type City = {
   update(t: number): void;
   /** The radio set in the hut: the console. */
   radio: RadioKit;
-  /** zoom 0 is the walk, 1 is square on the radio. */
-  pose(cam: THREE.PerspectiveCamera, ch: number, zoom: number): void;
+  /** zoom 0 is the walk, 1 is square on the radio, framed into the view when one is given. */
+  pose(cam: THREE.PerspectiveCamera, ch: number, zoom: number, view?: RadioView): void;
   dispose(): void;
 };
 
@@ -407,21 +412,12 @@ export function createCity(font: string): City {
   // straight on (his note Dec 15 2026: the whole radio in view, not tilted)
   const DIR = new THREE.Vector3(0, 0, 1);
   // the camera ends square on the radio, close enough that it fills the view
-  const frameRadio = (cam: THREE.PerspectiveCamera) => {
+  // square on the radio, framed into the part of the screen that shows (lib/radioFrame.ts)
+  const frameRadio = (cam: THREE.PerspectiveCamera, view: RadioView) => {
     const vt = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-    const ht = vt * cam.aspect;
-    const Lr = radio.size();
-    const tall = Lr.H > Lr.W;
-    // the whole set fits: antenna tips above, feet below, a margin all round
-    const top = Lr.H / 2 + 0.95;
-    const bot = -Lr.H / 2 - 0.2;
-    const cy = (top + bot) / 2;
-    const hw = Lr.W / 2 + 0.08;
-    const hh = (top - bot) / 2;
-    const fit = tall ? 0.9 : 0.86;
-    const d = Math.max(hh / (vt * fit), hw / (ht * fit));
-    ZL.set(RAD.x, RAD.y + cy, RAD.z + 0.5);
-    Z.copy(ZL).addScaledVector(DIR, d);
+    const s = radioShot({ vt, aspect: cam.aspect, box: radio.size(), band: view.band, typing: view.typing });
+    ZL.set(RAD.x, RAD.y + s.y, RAD.z + 0.5);
+    Z.copy(ZL).addScaledVector(DIR, s.d);
   };
 
   const city: City = {
@@ -468,7 +464,7 @@ export function createCity(font: string): City {
       surfer.position.set(sx, -1.0 + Math.sin(sx * 0.19 + t * 1.1) * 0.32 + 0.2, -404);
       surfer.rotation.z = Math.sin(t * 1.3) * 0.08;
     },
-    pose(cam, ch, zoom) {
+    pose(cam, ch, zoom, view) {
       const n = keys.length - 1;
       const c = Math.min(n, Math.max(0, ch));
       const i = Math.min(n - 1, Math.floor(c));
@@ -479,7 +475,7 @@ export function createCity(font: string): City {
       lookC.getPoint(u, L);
       if (zoom > 0) {
         const z = zoom * zoom * (3 - 2 * zoom);
-        frameRadio(cam);
+        frameRadio(cam, view ?? FULL);
         P.lerp(Z, z);
         L.lerp(ZL, z);
       }

@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.PORT ?? 3100);
+const SWIFTSHADER = ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"];
 
 // Browser tests run against a production build. CI installs the browsers;
 // locally run `npx playwright install chromium webkit` once first.
@@ -18,9 +19,12 @@ export default defineConfig({
     // software WebGL, so headless Chrome draws the city as a visitor's would
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"], launchOptions: { args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] } },
+      testIgnore: /phone\.spec/,
+      use: { ...devices["Desktop Chrome"], launchOptions: { args: SWIFTSHADER } },
     },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    { name: "webkit", testIgnore: /phone\.spec/, use: { ...devices["Desktop Safari"] } },
+    // a phone with touch, drawing the city the same way
+    { name: "phone", testMatch: /phone\.spec/, use: { ...devices["Pixel 7"], launchOptions: { args: SWIFTSHADER } } },
   ],
   webServer: {
     command: `npm run start -- --port ${PORT}`,

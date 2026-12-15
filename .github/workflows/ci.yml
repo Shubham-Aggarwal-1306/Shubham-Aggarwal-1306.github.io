@@ -25,7 +25,8 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
-      - if: failure()
+      # kept on a pass too: the phone test leaves pictures of the radio to look at
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
