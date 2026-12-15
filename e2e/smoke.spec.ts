@@ -7,6 +7,15 @@ const PAGES = [{ path: "/", heading: /Shubham/ }];
 for (const page of PAGES) {
   test(`${page.path} loads with no console errors`, async ({ page: tab }) => {
     const errors: string[] = [];
+    // Vercel Analytics serves its script only on Vercel, so the local
+    // server answers 404 for it. Stand in an empty script here.
+    await tab.route("**/_vercel/insights/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/javascript", body: "" }),
+    );
+    // Name the address of anything that fails, not just the console line.
+    tab.on("response", (r) => {
+      if (r.status() >= 400) errors.push(`${r.status()} ${new URL(r.url()).pathname}`);
+    });
     tab.on("console", (msg) => {
       if (msg.type() === "error") errors.push(msg.text());
     });
