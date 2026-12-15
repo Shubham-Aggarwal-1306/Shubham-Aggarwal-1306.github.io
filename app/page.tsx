@@ -92,7 +92,7 @@ export default function Home() {
       <noscript>
         <style>{NO_SCRIPT}</style>
       </noscript>
-    <HomeShell nav={<Nav />} plain={<PlainView auto />} jump={JUMP}>
+    <HomeShell nav={<Nav />} plain={{ slow: <PlainView auto="slow" />, nogl: <PlainView auto="nogl" /> }} jump={JUMP}>
       <header id="top" className="ch hero" data-ch="0">
         <div className="shell">
           <div className="col">

@@ -2,6 +2,8 @@
 // is its own page at /plain ("Skip the walk"), and the home page shows it in
 // place of the walk on a slow device or one without WebGL (fix 5).
 import Link from "next/link";
+import type { LowPowerReason } from "@/lib/lightSwitch";
+import WalkButton from "./WalkButton";
 import {
   CONTACT,
   EDUCATION,
@@ -38,13 +40,25 @@ export function plainLine(p: Project): string {
 
 const ext = { target: "_blank", rel: "noopener" } as const;
 
-export default function PlainView({ auto = false }: { auto?: boolean }) {
+/** auto: shown on the home page in place of the walk, for this reason. */
+export default function PlainView({ auto }: { auto?: LowPowerReason }) {
   const projects = ORDER.map((slug) => PROJECTS.find((p) => p.slug === slug)).filter(
     (p): p is Project => !!p,
   );
   return (
     <div className="plain">
       <div className="shell">
+        {auto === "slow" && (
+          <div className="lightb" role="status">
+            <span>Showing the light version on this device, so the page stays quick.</span>
+            <WalkButton />
+          </div>
+        )}
+        {auto === "nogl" && (
+          <div className="lightb" role="status">
+            <span>Showing the light version, since this browser can’t draw the city.</span>
+          </div>
+        )}
         {!auto && (
           <div className="sa-row" style={{ justifyContent: "space-between" }}>
             <Link className="sa-link sa-mono" href="/" style={{ fontSize: 14 }}>

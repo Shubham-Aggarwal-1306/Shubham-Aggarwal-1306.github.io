@@ -11,6 +11,7 @@ import { LIGHT, shouldShowLight, type LowPowerReason } from "@/lib/lightSwitch";
 import Scene from "./Scene";
 import JumpTo, { type JumpItem } from "./JumpTo";
 import { land, settle, wanted } from "./land";
+import { WALK_EVENT } from "./WalkButton";
 import type { StormControl } from "@/components/world/World";
 
 type Props = {
@@ -18,7 +19,7 @@ type Props = {
   /** The menu, server-rendered. */
   nav: ReactNode;
   /** The plain view, shown in place of the walk on a slow device or without WebGL. */
-  plain: ReactNode;
+  plain: Record<LowPowerReason, ReactNode>;
   jump: JumpItem[];
 };
 
@@ -37,7 +38,7 @@ export default function HomeShell({ children, nav, plain, jump }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const control = useRef<StormControl | null>(null);
   const [storm, setStorm] = useState(true);
-  const [light, setLight] = useState(false);
+  const [light, setLight] = useState<LowPowerReason | null>(null);
   const [intro, setIntro] = useState(true);
   const [jumpOpen, setJumpOpen] = useState(false);
   const jumpFrom = useRef<Element | null>(null);
@@ -125,7 +126,7 @@ export default function HomeShell({ children, nav, plain, jump }: Props) {
   );
 
   const onLowPower = useCallback((why: LowPowerReason) => {
-    if (shouldShowLight(why, walkChosen())) setLight(true);
+    if (shouldShowLight(why, walkChosen())) setLight(why);
   }, []);
 
   const walk = useCallback(() => {
@@ -133,8 +134,13 @@ export default function HomeShell({ children, nav, plain, jump }: Props) {
       window.localStorage.setItem(LIGHT.walkKey, "1");
     } catch {}
     setIntro(false);
-    setLight(false);
+    setLight(null);
   }, []);
+
+  useEffect(() => {
+    window.addEventListener(WALK_EVENT, walk);
+    return () => window.removeEventListener(WALK_EVENT, walk);
+  }, [walk]);
 
   // ---- menu links, Jump to and the address bar land on a section's words ----
   useEffect(() => {
@@ -215,19 +221,7 @@ export default function HomeShell({ children, nav, plain, jump }: Props) {
           Skip intro
         </button>
       )}
-      {light && (
-        <div className="lightv">
-          <div className="shell">
-            <div className="lightb" role="status">
-              <span>Showing the light version on this device, so the page stays quick.</span>
-              <button type="button" onClick={walk}>
-                Walk the city anyway →
-              </button>
-            </div>
-          </div>
-          {plain}
-        </div>
-      )}
+      {light && <div className="lightv">{plain[light]}</div>}
       {jumpOpen && <JumpTo items={jump} onClose={closeJump} />}
       <div className="home">{children}</div>
     </div>

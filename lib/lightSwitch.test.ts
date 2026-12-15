@@ -11,9 +11,12 @@ describe("light version switch", () => {
     expect(shouldShowLight("slow", false)).toBe(true);
   });
 
-  it("keeps the walk when the visitor chose to walk the city anyway", () => {
+  it("keeps the walk on a slow device when the visitor chose to walk the city anyway", () => {
     expect(shouldShowLight("slow", true)).toBe(false);
-    expect(shouldShowLight("nogl", true)).toBe(false);
+  });
+
+  it("always shows the light version without WebGL, since there is no city to draw", () => {
+    expect(shouldShowLight("nogl", true)).toBe(true);
   });
 });
 
