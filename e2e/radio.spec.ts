@@ -10,9 +10,9 @@ test("the radio answers from the keyboard", async ({ page }) => {
   // keep the walk even if this test machine draws slowly
   await page.addInitScript(() => window.localStorage.setItem("sa-walk", "1"));
   await page.goto("/");
-  // past the storm
+  // past the storm; it may end on its own while the click is on the way
   const skip = page.getByRole("button", { name: "Skip intro" });
-  if (await skip.isVisible().catch(() => false)) await skip.click();
+  await skip.click({ timeout: 3_000 }).catch(() => {});
   await expect(skip).toHaveCount(0, { timeout: 15_000 });
   await expect(page.locator("html")).not.toHaveClass(/sa-lock/, { timeout: 15_000 });
   // a browser that can't draw the city gets the light version, which has no radio
