@@ -323,6 +323,10 @@ export const PROJECTS: Project[] = [
       { value: "15", label: "Pages Google read, no errors" },
       { value: "6", label: "Reusable skills from the process" },
     ],
+    image: {
+      src: "/previews/ree-studio.jpg",
+      alt: "The reestudio.in home page: the headline “Forging AI products people love” beside a painted anvil with a glowing bar, in a dark forge.",
+    },
     note: {
       problem: "A new studio needed a brand and a site that show its work before it has much to show.",
       decisions: [

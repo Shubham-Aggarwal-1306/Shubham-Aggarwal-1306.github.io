@@ -473,3 +473,44 @@ html.sa-lock,html.sa-lock body{overflow:hidden!important;overscroll-behavior:non
 .is-live.is-storm .typed .tc,.is-live.is-storm .typed .tc::after,.is-live.is-storm .typed .cw{animation:none}
 @keyframes sa-type{to{opacity:1}}
 @keyframes sa-caret{from,to{opacity:1}}
+
+/* ---------- project pages (step D, Dec 15 2026) ---------- */
+/* Fix 1: the hero rises at about 1 s, as soon as the storm has passed */
+.site.is-live .pg-hero .crumb,.site.is-live .pg-hero .ln{animation-delay:700ms}
+.site.is-live .pg-hero .lede,.site.is-live .pg-hero .facts,.site.is-live .pg-hero .acts{animation-delay:950ms}
+.site.is-live .pg-hero .meta{animation-delay:1150ms}
+/* the same soft pool as the home page behind the narrower columns too: no boxes (his words Dec 15 2026) */
+.pg-ch .col::before{content:"";position:absolute;inset:-120px -160px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(10,10,10,.9) 0%,rgba(10,10,10,.84) 62%,rgba(10,10,10,0) 100%)}
+@media (max-width:700px){.pg-ch .col::before{inset:-72px -40px}}
+/* Fix 3: a production note on every project page, on lines, not panels */
+.note{margin:0;border-top:1px solid var(--border);position:relative;z-index:2}
+.note>div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;padding:22px 0;border-bottom:1px solid var(--border)}
+.note dt{font-family:var(--font-mono);font-size:13px;line-height:26px;color:var(--caption)}
+.note dd{margin:0;font-size:17px;line-height:28px;color:#e6e6e6}
+.note dd ul{margin:0;padding:0 0 0 18px}
+.note dd li{margin:0 0 6px}
+.note .big{display:block;font-family:var(--font-mono);font-weight:700;font-size:40px;line-height:1.05;color:#f5f5f5}
+/* Fix 4: proof from outside this site */
+.proof-h{margin:40px 0 12px;font-family:var(--font-mono);font-size:13px;color:var(--caption)}
+.proof{margin:0;padding:0;list-style:none;border-top:1px solid var(--border)}
+.proof li{padding:14px 0;border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:14px;line-height:22px;color:#c9c9c9}
+.proof li a{color:var(--primary);text-decoration:none}
+.proof li a:hover{color:#86efac}
+.proof li small{display:block;color:var(--caption);font-size:12px}
+@media (max-width:700px){.note>div{grid-template-columns:1fr;gap:6px}.note dd{font-size:16px;line-height:26px}}
+/* without WebGL the page is the words on the dark background */
+.no-gl .veil.is-fixed{display:none}
+/* Lost at sea: the 404. The radio set from the hut, its signal lost */
+.lost .set{max-width:520px;margin-top:36px;font-family:var(--font-mono);color:#d9d9d9;text-shadow:none}
+.lost .r-body{background:linear-gradient(180deg,#151515,#0e0e0e);border:1px solid #333;border-radius:18px;padding:18px 20px 14px;box-shadow:inset 0 1px 0 #2a2a2a,0 40px 90px -40px #000,0 0 0 1px #0a0a0a}
+.lost .r-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;line-height:16px;letter-spacing:.06em;color:#9a9a9a;text-transform:uppercase}
+.lost .r-air{display:inline-flex;align-items:center;gap:6px}
+.lost .r-led{width:8px;height:8px;border-radius:50%;background:#2a5a3a}
+.lost .r-dial{position:relative;margin:14px 0 16px;padding:10px 12px 8px;background:#0a0f0b;border:1px solid #2a2a2a;border-radius:8px;overflow:hidden}
+.lost .r-ticks{font-size:11px;line-height:12px;color:#3d6b4c;white-space:nowrap;overflow:hidden;letter-spacing:.02em}
+.lost .r-needle{position:absolute;top:4px;bottom:4px;left:99%;width:2px;background:#ff5a4f;box-shadow:0 0 8px rgba(255,90,79,.7)}
+.lost .r-screen{padding:14px 16px 10px;background:#06100a;border:1px solid #1f3a29;border-radius:10px;font-size:14px;line-height:22px;background-image:repeating-linear-gradient(180deg,rgba(74,222,128,.045) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 30px rgba(0,0,0,.7)}
+.lost .r-screen p{margin:0 0 10px;overflow-wrap:anywhere}
+.lost .r-screen .q{color:#7fbf95}
+.lost .r-screen .a{margin:0;color:#e6ffee;text-shadow:0 0 6px rgba(74,222,128,.25)}
+@media (max-width:700px){.lost .r-body{padding:14px 12px 12px;border-radius:14px}}

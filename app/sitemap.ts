@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
+import { PROJECTS } from "@/content";
+import { projectHref } from "@/content/projectPage";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -15,5 +17,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    ...PROJECTS.map((p) => ({
+      url: `${SITE_URL}${projectHref(p.slug)}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
   ];
 }
