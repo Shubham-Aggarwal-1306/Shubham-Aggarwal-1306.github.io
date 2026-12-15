@@ -1,6 +1,6 @@
 # 11: Radio state, saved answers and hidden HTML radio
 
-**Status:** ready-for-agent
+**Status:** in review (PR C)
 
 **Pull request:** PR C
 
@@ -8,7 +8,7 @@
 
 **Blocked by:** Tickets 03, 10.
 
-- [ ] Each preset and common phrasings land on the right station
-- [ ] Off-topic questions get the set line
-- [ ] The hidden HTML radio drives the same state as the 3D radio
-- [ ] Keyboard path tested in Playwright
+- [x] Each preset and common phrasings land on the right station
+- [x] Off-topic questions get the set line
+- [x] The hidden HTML radio drives the same state as the 3D radio
+- [x] Keyboard path tested in Playwright

@@ -3,6 +3,7 @@
 // from the approved canvas (World board, Dec 15 2026). One fixed seed, so the
 // city is the same on every visit.
 import * as THREE from "three";
+import { createRadioKit, type RadioKit } from "./radio";
 
 export type City = {
   scene: THREE.Scene;
@@ -12,7 +13,10 @@ export type City = {
   exposure: number;
   flash(v: number): void;
   update(t: number): void;
-  pose(cam: THREE.PerspectiveCamera, ch: number): void;
+  /** The radio set in the hut: the console. */
+  radio: RadioKit;
+  /** zoom 0 is the walk, 1 is square on the radio. */
+  pose(cam: THREE.PerspectiveCamera, ch: number, zoom: number): void;
   dispose(): void;
 };
 
@@ -26,7 +30,7 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
-export function createCity(): City {
+export function createCity(font: string): City {
   let seed = 1306;
   const rnd = () => {
     seed = (seed + 0x6d2b79f5) | 0;
@@ -322,27 +326,15 @@ export function createCity(): City {
     flags.push({ f, base: Float32Array.from(fg.attributes.position.array), ph: i * 1.3 });
   });
 
-  // the radio hut on its rock: radar, mast, and the set on its wall
-  // (the set becomes the 3D console in the next step)
+  // the radio hut on its rock: radar, mast, and the radio set on its wall (the console)
   const hutM = std(0x949494);
   box(7, 4.6, 5.5, hutM, 6, 3.4, -312);
   box(7.9, 0.45, 6.3, std(0x7c7c7c), 6, 5.9, -312);
   box(1.4, 2.6, 0.1, basic(0x050505), 8.6, 2.4, -309.2);
-  const MON = new THREE.Vector3(4.6, 3.6, -309.2);
-  box(3, 2, 0.12, std(0x3c3c3c), MON.x, MON.y, MON.z - 0.05);
-  box(2.6, 1.6, 0.05, basic(0x101010), MON.x, MON.y, MON.z + 0.03);
-  const lineM = basic(0x9a9a9a);
-  (
-    [
-      [0.0, 1.5],
-      [-0.25, 1.1],
-      [-0.5, 1.8],
-      [-0.75, 0.8],
-    ] as const
-  ).forEach((l) => box(l[1], 0.1, 0.02, lineM, MON.x - 1.15 + l[1] / 2, MON.y + 0.55 + l[0], MON.z + 0.07));
-  const cursor = box(0.12, 0.2, 0.02, basic(0xffffff), MON.x - 0.2, MON.y - 0.3, MON.z + 0.08);
+  const RAD = new THREE.Vector3(4.6, 3.45, -308.75);
+  const radio = createRadioKit(scene, std, basic, RAD, font, LIGHT_SCALE, LAMP_SCALE);
   const hutLight = point(0xdfe6e0, 0.9, 9, 1.5);
-  hutLight.position.set(MON.x, MON.y, MON.z + 1.6);
+  hutLight.position.set(RAD.x, RAD.y, RAD.z + 2.2);
   scene.add(hutLight);
   box(0.25, 13, 0.25, postM, 9.2, 12, -313.5);
   box(2.6, 0.12, 0.12, postM, 9.2, 15, -313.5);
@@ -410,10 +402,32 @@ export function createCity(): City {
   const lookC = new THREE.CatmullRomCurve3(keys.map((k) => new THREE.Vector3().fromArray(k[1])), false, "catmullrom", 0.3);
   const P = new THREE.Vector3();
   const L = new THREE.Vector3();
+  const Z = new THREE.Vector3();
+  const ZL = new THREE.Vector3();
+  // straight on (his note Dec 15 2026: the whole radio in view, not tilted)
+  const DIR = new THREE.Vector3(0, 0, 1);
+  // the camera ends square on the radio, close enough that it fills the view
+  const frameRadio = (cam: THREE.PerspectiveCamera) => {
+    const vt = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    const ht = vt * cam.aspect;
+    const Lr = radio.size();
+    const tall = Lr.H > Lr.W;
+    // the whole set fits: antenna tips above, feet below, a margin all round
+    const top = Lr.H / 2 + 0.95;
+    const bot = -Lr.H / 2 - 0.2;
+    const cy = (top + bot) / 2;
+    const hw = Lr.W / 2 + 0.08;
+    const hh = (top - bot) / 2;
+    const fit = tall ? 0.9 : 0.86;
+    const d = Math.max(hh / (vt * fit), hw / (ht * fit));
+    ZL.set(RAD.x, RAD.y + cy, RAD.z + 0.5);
+    Z.copy(ZL).addScaledVector(DIR, d);
+  };
 
   const city: City = {
     scene,
     last: keys.length - 1,
+    radio,
     flashing: 0,
     exposure: 1,
     flash(v) {
@@ -450,12 +464,11 @@ export function createCity(): City {
       });
       radar.rotation.y = t * 0.9;
       beacon.visible = Math.sin(t * 3.1) > -0.2;
-      cursor.visible = Math.sin(t * Math.PI * 2) > 0;
       const sx = -24 + ((t * 2.6) % 48);
       surfer.position.set(sx, -1.0 + Math.sin(sx * 0.19 + t * 1.1) * 0.32 + 0.2, -404);
       surfer.rotation.z = Math.sin(t * 1.3) * 0.08;
     },
-    pose(cam, ch) {
+    pose(cam, ch, zoom) {
       const n = keys.length - 1;
       const c = Math.min(n, Math.max(0, ch));
       const i = Math.min(n - 1, Math.floor(c));
@@ -464,12 +477,19 @@ export function createCity(): City {
       const u = (i + e) / n;
       posC.getPoint(u, P);
       lookC.getPoint(u, L);
+      if (zoom > 0) {
+        const z = zoom * zoom * (3 - 2 * zoom);
+        frameRadio(cam);
+        P.lerp(Z, z);
+        L.lerp(ZL, z);
+      }
       fog.density = c < 1 ? 0.0055 + 0.008 * c : c > 8 ? 0.0135 - 0.004 * (c - 8) : 0.0135;
       city.exposure = 1 + 0.4 * Math.min(1, Math.max(0, (c - 1.4) / 1.4));
       cam.position.copy(P);
       cam.lookAt(L);
     },
     dispose() {
+      radio.dispose();
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         if (m.geometry) m.geometry.dispose();

@@ -1,6 +1,6 @@
 // Landing on a section's words: from a menu link, Jump to, the address bar,
 // or a link on another page that opens home at a section.
-import { landingTop } from "@/lib/sectionMap";
+import { consoleLanding, landingTop } from "@/lib/sectionMap";
 
 /** Another page leaves the section here when the hash would not survive. */
 export const LAND_KEY = "sa-land";
@@ -10,7 +10,10 @@ export function land(el: HTMLElement, smooth: boolean) {
   const sy = window.scrollY;
   const r = el.getBoundingClientRect();
   let y = 0;
-  if (el.id !== "top") {
+  if (el.hasAttribute("data-console")) {
+    // the console lands where the camera has reached the radio
+    y = consoleLanding({ top: r.top + sy, height: r.height }, vh);
+  } else if (el.id !== "top") {
     const words = (el.querySelector(".shell") as HTMLElement | null) ?? el;
     const wr = words.getBoundingClientRect();
     y = landingTop({ top: r.top + sy, height: r.height, wordsTop: wr.top + sy, wordsHeight: wr.height }, vh);
