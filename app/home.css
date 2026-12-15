@@ -456,3 +456,4 @@ html.sa-lock,html.sa-lock body{overflow:hidden!important;overscroll-behavior:non
 .plain .pl-name{font-weight:500}
 .plain .pl-proof{margin:6px 0 0;font-family:var(--font-mono);font-size:12px;line-height:18px;color:#8a8a8a}
 .plain .pl-proof a{color:#4ade80}
+@media (max-width:700px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}.two{grid-template-columns:minmax(0,1fr);gap:40px}}
