@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONTACT, FLAGS, JOBS, PROJECTS } from "@/content";
+import { CONTACT, FLAGS, JOBS, LIVE_WRITING, PROJECTS, RECOMMENDATIONS } from "@/content";
 import { homeMarkdown, llmsTxt, markdownFor, projectMarkdown } from "./markdown";
 
 const BASE = "https://example.test";
@@ -32,7 +32,7 @@ describe("homeMarkdown", () => {
   const md = homeMarkdown(BASE);
 
   it("follows the home page's sections in order", () => {
-    const order = ["## About", "## Impact", "## Experience", "## Projects", "## Recognition", "## Skills", "## Education", "## Get in touch"];
+    const order = ["## About", "## Impact", "## Experience", "## Projects", "## Writing", "## Recognition", "## Skills", "## Education", "## Get in touch"];
     const at = order.map((h) => md.indexOf(h));
     expect(at.every((i) => i > 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -54,9 +54,16 @@ describe("homeMarkdown", () => {
     expect(md).toContain("REE Studio](");
   });
 
-  it("leaves out what the site doesn't show yet", () => {
+  it("quotes each recommendation in full, word for word", () => {
+    for (const r of RECOMMENDATIONS) {
+      expect(md).toContain(`**${r.name}**, ${r.date}.`);
+      expect(md).toContain(`> ${r.text}`);
+    }
+  });
+
+  it("lists only writing with a live page", () => {
+    for (const w of LIVE_WRITING) expect(md).toContain(`[${w.title}](${w.href})`);
     expect(md).not.toContain("How the radio works");
-    expect(md).not.toContain("Krishan Kant Soni recommends");
   });
 });
 

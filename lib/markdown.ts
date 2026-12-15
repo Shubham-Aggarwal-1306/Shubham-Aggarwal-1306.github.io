@@ -1,15 +1,17 @@
 // Plain Markdown copies of the site for AI agents and crawlers (ticket 22):
 // /llms.txt, /index.md and /work/<slug>.md. Every line comes from the content
 // module, so the copies never drift from what the pages show. Only what the
-// live site shows goes in: recommendations and the writing list join with step H.
+// live site shows goes in: a post joins the writing list once its page is live.
 import {
   CONTACT,
   EDUCATION,
   FLAGS,
   IMPACT,
   JOBS,
+  LIVE_WRITING,
   PROFILE,
   PROJECTS,
+  RECOMMENDATIONS,
   SKILLS,
   STATS,
   type Link,
@@ -58,8 +60,14 @@ export function homeMarkdown(base: string): string {
     ).join("\n\n"),
     "## Projects",
     list(PROJECTS.map((p) => `[${p.name}](${projectMd(base, p.slug)}): ${p.kind}. ${p.line}`)),
+    LIVE_WRITING.length > 0 && "## Writing",
+    LIVE_WRITING.length > 0 && list(LIVE_WRITING.map((w) => `[${w.title}](${w.href}) (${w.where}): ${w.summary}`)),
     "## Recognition",
     list(FLAGS.map((f) => `**${f.title}**: ${f.text}`)),
+    "### Recommendations on LinkedIn",
+    RECOMMENDATIONS.map((r) =>
+      join([`**${r.name}**, ${r.date}. ${r.relation}; ${r.context}.`, `> ${r.text}`]).trimEnd(),
+    ).join("\n\n"),
     "## Skills",
     list(SKILLS.map((s) => `${s.group}: ${s.items}`)),
     "## Education",

@@ -429,6 +429,10 @@ export const WRITING: Post[] = [
   },
 ];
 
+/** The posts the site lists now: a post shows only once its page is live
+ * ("How the radio works" joins with the AI radio, step F). */
+export const LIVE_WRITING: Post[] = WRITING.filter((p) => !!p.href);
+
 export const SKILLS = [
   { group: "Languages", items: "JavaScript, TypeScript, Python, Java, SQL" },
   { group: "Frameworks", items: "React.js, Next.js, React Native, Node.js, Express.js, Django" },

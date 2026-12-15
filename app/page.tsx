@@ -6,6 +6,7 @@ import Radio from "@/components/home/Radio";
 import HomeShell from "@/components/home/HomeShell";
 import SiteNav from "@/components/SiteNav";
 import PlainView from "@/components/home/PlainView";
+import Recommendations from "@/components/home/Recommendations";
 import type { JumpItem } from "@/components/home/JumpTo";
 import {
   CONTACT,
@@ -14,6 +15,7 @@ import {
   IMPACT,
   INDUSTRIES,
   JOBS,
+  LIVE_WRITING,
   PROFILE,
   PROJECTS,
   SKILLS,
@@ -30,6 +32,7 @@ const JUMP: JumpItem[] = [
   { t: "Impact", k: "section", href: "#impact" },
   { t: "Experience", k: "section", href: "#experience" },
   { t: "Projects", k: "section", href: "#work" },
+  { t: "Writing", k: "section", href: "#writing" },
   { t: "Recognition", k: "section", href: "#recognition" },
   { t: "Ask the radio", k: "section", href: "#console" },
   { t: "Skills", k: "section", href: "#skills" },
@@ -182,6 +185,23 @@ export default function Home() {
                         <li key={p}>{p}</li>
                       ))}
                     </ul>
+                    {j.proof && j.proof.length > 0 && (
+                      <ul className="jproof" aria-label={`Proof for ${j.org}, outside this site`}>
+                        {j.proof.map((o) =>
+                          o.href.startsWith("#") ? (
+                            <li key={o.href}>
+                              <a href={o.href}>{o.label} ↓</a>
+                            </li>
+                          ) : (
+                            <li key={o.href}>
+                              <a href={o.href} {...ext}>
+                                {o.label} ↗
+                              </a>
+                            </li>
+                          ),
+                        )}
+                      </ul>
+                    )}
                   </div>
                   <span className="d">{j.dates}</span>
                 </div>
@@ -218,6 +238,21 @@ export default function Home() {
                 );
               })}
             </div>
+            {LIVE_WRITING.length > 0 && (
+              <div id="writing" className="writing">
+                <p className="k">~/writing</p>
+                <h3 className="h-sub">Writing</h3>
+                <div className="rows rp">
+                  {LIVE_WRITING.map((w) => (
+                    <a key={w.title} className="wrow rv" href={w.href} {...ext}>
+                      <span className="w-t">{w.title}</span>
+                      <span className="w-tag">{w.where}</span>
+                      <p className="w-d">{w.summary}</p>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -235,6 +270,7 @@ export default function Home() {
                 </div>
               ))}
             </div>
+            <Recommendations />
           </div>
         </div>
       </section>
@@ -324,13 +360,20 @@ export default function Home() {
               <div>
                 <p className="end-h">Work</p>
                 <ul>
-                  {PROJECTS.filter((p) => p.href).map((p) => (
+                  {PROJECTS.map((p) => (
                     <li key={p.slug}>
-                      <a className="end-a" href={p.href} {...ext}>
+                      <Link className="end-a" href={projectHref(p.slug)}>
                         {p.name}
-                      </a>
+                      </Link>
                     </li>
                   ))}
+                  {LIVE_WRITING.length > 0 && (
+                    <li>
+                      <a className="end-a" href="#writing">
+                        Writing
+                      </a>
+                    </li>
+                  )}
                 </ul>
               </div>
               <div>
@@ -357,6 +400,9 @@ export default function Home() {
             <Link className="sa-link" href="/plain">
               Plain view
             </Link>
+            <a className="sa-link" href="/llms.txt">
+              For AI agents: /llms.txt
+            </a>
             <a className="sa-link" href="#top">
               Back to the rooftop ↑
             </a>

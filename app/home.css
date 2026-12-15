@@ -532,3 +532,52 @@ html.sa-lock,html.sa-lock body{overflow:hidden!important;overscroll-behavior:non
 .nav .snd:hover i,.nav .snd:focus-visible i{background:#4ade80}
 .nav .snd:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
 @keyframes sa-snd-bar{0%{height:3px}50%{height:9px}100%{height:12px}}
+
+/* Step H (Dec 2026): proof under each job, the writing list under Projects,
+   and the LinkedIn recommendations as a message window below the flags. */
+.jproof{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px}
+.jproof li{font-family:var(--font-mono);font-size:13px;line-height:20px}
+.jproof a{color:var(--primary);text-decoration:none}
+.jproof a:hover,.jproof a:focus-visible{color:#86efac;text-decoration:underline}
+
+.writing{margin-top:72px}
+.writing .k{margin-bottom:12px}
+.h-sub{margin:0 0 20px;font-family:var(--font-mono);font-weight:700;font-size:28px;line-height:34px;letter-spacing:-.02em}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) 120px;column-gap:32px;row-gap:6px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--border);text-decoration:none;color:inherit}
+.w-t{grid-column:1;grid-row:1;font-family:var(--font-sans);font-weight:600;font-size:18px;line-height:26px;color:var(--foreground)}
+.w-d{grid-column:1;grid-row:2;margin:0;max-width:62ch;font-family:var(--font-sans);font-size:15px;line-height:24px;color:#c9c9c9}
+.w-tag{grid-column:2;grid-row:1;justify-self:start;padding:2px 10px;border:1px solid #2f3a33;border-radius:999px;font-family:var(--font-mono);font-size:12px;line-height:18px;letter-spacing:.04em;color:var(--muted-foreground);white-space:nowrap}
+.wrow:hover .w-t,.wrow:focus-visible .w-t{color:var(--primary)}
+.wrow:hover .w-tag,.wrow:focus-visible .w-tag{border-color:var(--primary);color:var(--primary)}
+.rp.rows>.wrow:last-child{border-bottom:0}
+
+.msgw{position:relative;z-index:2;margin-top:48px;max-width:1000px;background:#0b0b0b;border:1px solid #2a2a2a;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden;text-shadow:none}
+.msgw-h{display:flex;align-items:center;gap:10px;margin:0;padding:14px 18px;border-bottom:1px solid #2a2a2a;font-family:var(--font-mono);font-size:12px;line-height:18px;color:#9a9a9a}
+.msgw-h b{font-weight:500;color:var(--foreground);font-size:13px}
+.msgw .dot{width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 8px rgba(74,222,128,.7)}
+.msgw .n{margin-left:auto}
+.msgs{list-style:none;margin:0;padding:20px 20px 6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px;align-items:start}
+.msg{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px}
+.msg .av{width:36px;height:36px;border:1px solid rgba(74,222,128,.45);border-radius:8px;display:grid;place-items:center;font-family:var(--font-mono);font-weight:700;font-size:12px;color:var(--primary);background:#0f1a12}
+.msg .who{margin:0;display:flex;gap:8px;font-family:var(--font-mono);font-weight:500;font-size:13px;line-height:18px;color:var(--foreground)}
+.msg .who time{margin-left:auto;font-size:11px;font-weight:400;color:var(--caption)}
+.msg .role{margin:2px 0 8px;font-family:var(--font-mono);font-size:11px;line-height:16px;color:var(--caption)}
+.msg .bub{margin:0;padding:12px 14px;background:#161616;border:1px solid #262626;border-radius:4px 14px 14px 14px}
+.msg .bub p{margin:0;font-family:var(--font-sans);font-size:15px;line-height:24px;color:#e6e6e6}
+.msg .more{display:inline-block;margin-top:8px;border:0;background:none;padding:0;font-family:var(--font-mono);font-size:12px;color:var(--primary);cursor:pointer}
+.msg .more:hover{color:#86efac}
+.msg .more:focus-visible{outline:none;box-shadow:var(--shadow-focus,0 0 0 2px #0a0a0a,0 0 0 4px #4ade80);border-radius:4px}
+.msg .mfoot{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0 0;font-family:var(--font-mono);font-size:11px;line-height:16px}
+.msg .tag{padding:2px 8px;border:1px solid #2a2a2a;border-radius:999px;color:#c9c9c9}
+.msg .mfoot a{color:#9a9a9a;text-decoration:none}
+.msg .mfoot a:hover,.msg .mfoot a:focus-visible{color:var(--primary)}
+.msgw-f{display:flex;gap:8px;margin:12px 18px 18px;padding:10px 12px;border:1px solid #2a2a2a;border-radius:10px;font-family:var(--font-mono);font-size:12px;color:var(--caption)}
+.msgw-f a{margin-left:auto;color:var(--primary);text-decoration:none}
+@media (max-width:900px){.msgs{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .wrow{grid-template-columns:1fr}
+  .w-tag{grid-row:1}
+  .w-t{grid-row:2}
+  .w-d{grid-row:3}
+  .writing{margin-top:56px}
+}
