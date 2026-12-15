@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { STORM, type StormPhase } from "@/lib/storm";
 import { LIGHT, shouldShowLight, type LowPowerReason } from "@/lib/lightSwitch";
 import Scene from "./Scene";
+import SoundDirector from "@/components/sound/SoundDirector";
 import JumpTo, { type JumpItem } from "./JumpTo";
 import { land, settle, wanted } from "./land";
 import { WALK_EVENT } from "./WalkButton";
@@ -182,6 +183,7 @@ export default function HomeShell({ children, nav, plain, jump }: Props) {
         </div>
       )}
       <div className="veil is-fixed" style={{ zIndex: 0 }} />
+      <SoundDirector place="home" />
       {nav}
       {storm && (
         <button className="skipi" type="button" onClick={skipStorm}>

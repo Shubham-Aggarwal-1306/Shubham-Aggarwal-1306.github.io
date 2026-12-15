@@ -8,6 +8,7 @@ import { STORM, type StormPhase } from "@/lib/storm";
 import { holdPage } from "@/components/home/hold";
 import type { ArtKey } from "@/components/world/art";
 import ArtScene from "./ArtScene";
+import SoundDirector from "@/components/sound/SoundDirector";
 import type { StormControl } from "./ArtWorld";
 
 type Props = { art: ArtKey; nav: ReactNode; children: ReactNode };
@@ -63,6 +64,7 @@ export default function PageShell({ art, nav, children }: Props) {
       </a>
       {!nogl && <ArtScene art={art} onPhase={onPhase} onNoGl={onNoGl} control={control} root={root} />}
       <div className="veil is-fixed" style={{ zIndex: 0 }} />
+      <SoundDirector place={art} />
       {nav}
       {storm && (
         <button className="skipi" type="button" onClick={skipStorm}>

@@ -10,6 +10,8 @@ import { radio } from "@/components/home/radioStore";
 import { createFrameCheck, type LowPowerReason } from "@/lib/lightSwitch";
 import { createEngine, type Engine } from "./engine";
 import { visibleBand } from "@/lib/radioFrame";
+import { coverFrom } from "@/lib/sound";
+import { scene } from "@/components/sound/soundStore";
 
 export type StormControl = { skip(): void };
 
@@ -76,6 +78,7 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
     const tell = (ph: StormPhase) => {
       if (told.has(ph)) return;
       told.add(ph);
+      if (ph === "clear") scene.clearing();
       if (ph === "done") {
         try {
           window.localStorage.setItem(STORM.visitedKey, "1");
@@ -275,6 +278,8 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
 
         const el2 = (now - t0) / 1000;
         const sweep = storm.sweep(el2);
+        scene.cover = coverFrom(sweep);
+        scene.zoom = st.zoom;
         const gone = storm.go + storm.pass;
         // the storm leaves a drizzle over the rooftops that fades as the camera leaves them
         const top = Math.max(0, 1 - st.c * 1.4);
@@ -326,6 +331,8 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
       offRadio?.();
       offPointer?.();
       engine?.dispose();
+      scene.cover = 0;
+      scene.zoom = 0;
     };
   }, [intro, control, root]);
 
