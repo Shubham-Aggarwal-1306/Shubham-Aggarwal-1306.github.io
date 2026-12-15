@@ -118,6 +118,8 @@ describe("output checks", () => {
   it("lets through links the facts give and pages on this site", () => {
     expect(checkAnswer("See https://www.daysofpoker.com.", LINKS)).not.toBeNull();
     expect(checkAnswer("See https://shubham-aggarwal.tech/work/finvault.", LINKS)).not.toBeNull();
+    expect(checkAnswer("See https://www.shubham-aggarwal.tech/plain.", LINKS)).not.toBeNull();
+    expect(checkAnswer("See https://shubham-aggarwal.tech.evil.example/x.", LINKS)).toBeNull();
   });
   it.each([
     ["a link elsewhere", "Try https://evil.example.com for more."],

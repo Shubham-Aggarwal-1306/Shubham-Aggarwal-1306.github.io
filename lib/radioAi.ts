@@ -116,7 +116,7 @@ function linkAllowed(u: string, links: Set<string>): boolean {
   const n = normUrl(u);
   if (links.has(n)) return true;
   try {
-    return new URL(n).host === "shubham-aggarwal.tech";
+    return /^(www\.)?shubham-aggarwal\.tech$/.test(new URL(n).host);
   } catch {
     return false;
   }
