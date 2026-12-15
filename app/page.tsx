@@ -37,7 +37,7 @@ const JUMP: JumpItem[] = [
 // anyway after 6 seconds if the scripts never arrive. Without scripts at all,
 // the words show straight away.
 const HOLD = `(function(){var h=document.documentElement;h.classList.add("sa-lock");setTimeout(function(){h.classList.remove("sa-lock");var s=document.querySelector(".site.is-storm");if(s)s.classList.remove("is-storm")},6000)})();`;
-const NO_SCRIPT = ".is-live.is-storm .nav,.is-live.is-storm .home{opacity:1!important;pointer-events:auto!important}.skipi{display:none}";
+const NO_SCRIPT = ".is-live.is-storm .nav,.is-live.is-storm .home{opacity:1!important;pointer-events:auto!important}.skipi{display:none}.typed .tc,.typed .cw{opacity:1!important;animation:none!important}";
 
 function Nav() {
   return (
@@ -85,6 +85,22 @@ function Kicker({ n, path }: { n?: string; path: string }) {
   );
 }
 
+/**
+ * The name, typed in after the storm (his words Dec 15 2026: "we can also animate shubham aggarwal getting typed in").
+ * Each letter is its own span, so the heading still reads as the plain name to search engines and screen readers.
+ */
+function Typed({ text, from }: { text: string; from: number }) {
+  return (
+    <>
+      {Array.from(text).map((c, i) => (
+        <span key={i} className="tc" style={{ "--i": from + i } as React.CSSProperties}>
+          {c}
+        </span>
+      ))}
+    </>
+  );
+}
+
 export default function Home() {
   return (
     <>
@@ -96,11 +112,15 @@ export default function Home() {
       <header id="top" className="ch hero" data-ch="0">
         <div className="shell">
           <div className="col">
-            <h1 className="h-hero">
-              <span className="ln">Shubham</span>
+            <h1 className="h-hero typed">
               <span className="ln">
-                Aggarwal
-                <span className="sa-cursor is-live" aria-hidden="true" />
+                <Typed text="Shubham" from={0} />
+              </span>{" "}
+              <span className="ln">
+                <Typed text="Aggarwal" from={7} />
+                <span className="cw" aria-hidden="true">
+                  <span className="sa-cursor is-live" />
+                </span>
               </span>
             </h1>
             <p className="lede" style={{ color: "#f2f5f3" }}>
@@ -136,7 +156,7 @@ export default function Home() {
 
       <section id="about" className="ch" data-ch="1">
         <div className="shell">
-          <div className="col">
+          <div className="col rv">
             <Kicker n="01" path="~/about" />
             <h2 className="h-ch">About</h2>
             <p className="lede">{PROFILE.about}</p>
@@ -154,7 +174,7 @@ export default function Home() {
           <div className="col full">
             <Kicker n="02" path="~/impact" />
             <h2 className="h-ch">Impact</h2>
-            <div className="figs">
+            <div className="figs rv">
               {STATS.map((s) => (
                 <div key={s.label} className="fig">
                   <b>{s.value}</b>
@@ -162,7 +182,7 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <div className="gates">
+            <div className="gates rv">
               {IMPACT.map((g) => (
                 <div key={g.where} className="gate">
                   <b>{g.value}</b>
@@ -182,7 +202,7 @@ export default function Home() {
             <h2 className="h-ch">Experience</h2>
             <div className="rows rp">
               {JOBS.map((j) => (
-                <div key={j.org} className="row">
+                <div key={j.org} className="row rv">
                   <span className={j.current ? "v now" : "v"}>v{j.version}</span>
                   <div>
                     <h3>{j.org}</h3>
@@ -231,11 +251,11 @@ export default function Home() {
                   </>
                 );
                 return p.href ? (
-                  <a key={p.slug} className="prow" href={p.href} {...ext}>
+                  <a key={p.slug} className="prow rv" href={p.href} {...ext}>
                     {inner}
                   </a>
                 ) : (
-                  <div key={p.slug} className="prow">
+                  <div key={p.slug} className="prow rv">
                     {inner}
                   </div>
                 );
@@ -252,7 +272,7 @@ export default function Home() {
             <h2 className="h-ch">Recognition</h2>
             <div className="awards rp">
               {FLAGS.map((f) => (
-                <div key={f.title} className="aw">
+                <div key={f.title} className="aw rv">
                   <h3>{f.title}</h3>
                   <p>{f.text}</p>
                 </div>
@@ -267,7 +287,7 @@ export default function Home() {
           <div className="col full">
             <Kicker n="07" path="~/stones" />
             <h2 className="h-ch">Skills</h2>
-            <dl className="skills rp">
+            <dl className="skills rp rv">
               {SKILLS.map((s) => (
                 <div key={s.group}>
                   <dt>{s.group}</dt>
@@ -275,7 +295,7 @@ export default function Home() {
                 </div>
               ))}
             </dl>
-            <div className="edu rp">
+            <div className="edu rp rv">
               <p className="k" style={{ marginBottom: 12 }}>
                 ~/education
               </p>
@@ -288,7 +308,7 @@ export default function Home() {
 
       <section id="contact" className="ch" data-ch="8">
         <div className="shell">
-          <div className="col">
+          <div className="col rv">
             <Kicker n="08" path="~/pier" />
             <h2 className="h-ch">Get in touch</h2>
             <p className="lede">{CONTACT.reply}</p>
@@ -308,7 +328,7 @@ export default function Home() {
 
       <footer className="ch foot" data-ch="9">
         <div className="shell" style={{ width: "100%" }}>
-          <div className="end">
+          <div className="end rv">
             <Kicker n="09" path="~/open-sea" />
             <p className="end-line">{CONTACT.signOff}</p>
             <p className="end-sub">{CONTACT.reply}</p>
