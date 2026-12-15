@@ -120,6 +120,8 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
         b0: 0,
         b1: 1,
         menu: 0,
+        dpr: 0,
+        crisp: false,
       };
       R.set(radio.get());
       // browser tests read what is under a point of the 3D set (e2e/phone.spec.ts)
@@ -210,9 +212,13 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
         if (document.hidden) return;
         const w = el.clientWidth;
         const h = el.clientHeight;
-        // phones and tall screens draw at most 1.25x pixel density (fix 5)
-        const dpr = Math.min(window.devicePixelRatio || 1, w < 700 || w / h < 0.9 ? 1.25 : 2);
-        if (w !== st.w || h !== st.h) {
+        // phones and tall screens draw at most 1.25x pixel density (fix 5), but
+        // sharp inside the radio hut, so the radio's lines and words stay clean
+        if (st.zoom > 0.7) st.crisp = true;
+        else if (st.zoom < 0.5) st.crisp = false;
+        const dpr = Math.min(window.devicePixelRatio || 1, (w < 700 || w / h < 0.9) && !st.crisp ? 1.25 : 2);
+        if (w !== st.w || h !== st.h || dpr !== st.dpr) {
+          st.dpr = dpr;
           st.w = w;
           st.h = h;
           if (w > 10 && h > 10) E.size(w, h, dpr);
