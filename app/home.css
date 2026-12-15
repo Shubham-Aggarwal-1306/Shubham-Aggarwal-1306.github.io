@@ -160,7 +160,8 @@ a.prow:hover .pn{color:var(--primary)}
 .radio.is-sr input{font-size:16px}
 /* on the live page the hidden TX line sits high on the screen, so a phone opening its keyboard has nothing to scroll to */
 .is-live .term-wrap{transform:none}
-.is-live .radio.is-sr{position:fixed!important;top:22vh;left:50%}
+.is-live .radio.is-sr,.is-live .radio.is-sr input{position:fixed!important;top:22vh;left:50%}
+.is-live .radio.is-sr input{width:1px;height:1px;padding:0;border:0}
 .r-tag{display:block}
 .term{background:rgba(10,10,10,.9);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;box-shadow:0 40px 90px -40px #000}
 .scr{min-height:200px;padding:20px 20px 12px;font-family:var(--font-mono);font-size:14px;line-height:22px}
