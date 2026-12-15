@@ -363,12 +363,13 @@ a.prow:hover .pn{color:var(--primary)}
 /* ---------- Main board rules ---------- */
 
 a{color:#4ade80}a:not(.sa-btn):hover{color:#86efac}.sa-btn-primary,.sa-btn-primary:hover,.sa-btn-primary:focus-visible,.sa-btn-primary:active{color:#0a0a0a}.sa-btn-primary:hover{background:#86efac}.sa-btn-primary:active{background:#22c55e}.sa-btn:focus-visible{outline:none;box-shadow:0 0 0 2px #0a0a0a,0 0 0 4px #4ade80}
-/* Figures: large and clear (Dec 15 2026, his words: "this is not readable"); no box behind them (his words: "can we do without the boxes and shadow for content?") */
+/* Figures as the design shows them (Dec 15 2026, his screenshots: "Picture 1 is pr 5 preview and picture 2 is design"): no box (his words: "can we do without the boxes and shadow for content?"), a thin line under the heading, then four even columns of a small semibold number with its label under it */
 .figs{position:relative;z-index:2}
-.fig{padding:28px 24px 0 0}
-.fig b{display:block;font-family:var(--font-mono);font-weight:700;font-size:clamp(36px,4.4vw,64px)!important;line-height:1.05;letter-spacing:-.03em;color:#f5f5f5}
-.fig span{display:block;margin-top:12px;font-family:var(--font-sans);font-size:16px;line-height:24px;color:#c9c9c9}
-@media (max-width:700px){.fig b{font-size:clamp(30px,8.4vw,44px)!important}.fig span{font-size:14px;line-height:22px}}
+#impact .figs{grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--border)}
+#impact .fig{min-width:0;padding:40px 24px 0 0}
+#impact .fig b{display:block;font-family:var(--font-sans);font-weight:600;font-size:17px!important;line-height:24px;letter-spacing:-.02em;color:#f5f5f5;overflow-wrap:anywhere}
+#impact .fig span{display:block;max-width:none;margin-top:10px;font-family:var(--font-sans);font-size:16px;line-height:24px;color:#c9c9c9}
+@media (max-width:700px){#impact .figs{grid-template-columns:repeat(2,minmax(0,1fr))}#impact .fig{padding:28px 16px 0 0}#impact .fig b{font-size:16px!important}#impact .fig span{font-size:14px;line-height:22px}}
 /* Closing screen above the footer (Dec 15 2026, his words: "this page feels too empty we can add some cotent to it") */
 .ch.foot .end{position:relative;z-index:2;max-width:760px;margin:0 0 88px}
 .end-line{margin:0;font-family:var(--font-mono);font-weight:700;font-size:clamp(32px,3.6vw,52px);line-height:1.05;letter-spacing:-.03em;color:#f5f5f5}
