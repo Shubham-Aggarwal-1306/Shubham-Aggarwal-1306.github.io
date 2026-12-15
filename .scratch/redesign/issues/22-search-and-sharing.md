@@ -1,6 +1,6 @@
 # 22: Search and sharing
 
-**Status:** ready-for-agent
+**Status:** in PR 9
 
 **Pull request:** PR G
 
@@ -8,6 +8,6 @@
 
 **Blocked by:** Tickets 07, 12.
 
-- [ ] Each page has its own title, description and canonical URL
-- [ ] robots.txt allows AI crawlers and blocks /api
-- [ ] Markdown copies are generated from the content module
+- [x] Each page has its own title, description and canonical URL
+- [x] robots.txt allows AI crawlers and blocks /api
+- [x] Markdown copies are generated from the content module
