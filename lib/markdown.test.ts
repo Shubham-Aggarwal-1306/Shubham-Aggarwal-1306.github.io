@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { CONTACT, FLAGS, JOBS, LIVE_WRITING, PROJECTS, RECOMMENDATIONS } from "@/content";
+import { ALL_PROJECTS, CONTACT, FLAGS, JOBS, LIVE_WRITING, PROJECTS, RECOMMENDATIONS } from "@/content";
 import { homeMarkdown, llmsTxt, markdownFor, projectMarkdown, radioMarkdown } from "./markdown";
 import { RADIO_PAGE } from "@/content/radioPage";
 
 const BASE = "https://example.test";
 const project = (slug: string) => {
-  const p = PROJECTS.find((x) => x.slug === slug);
+  const p = ALL_PROJECTS.find((x) => x.slug === slug);
   if (!p) throw new Error(slug);
   return p;
 };
@@ -20,6 +20,7 @@ describe("llmsTxt", () => {
   it("links the home copy and a Markdown copy of every project", () => {
     expect(txt).toContain(`[Home](${BASE}/index.md)`);
     for (const p of PROJECTS) expect(txt).toContain(`[${p.name}](${BASE}/work/${p.slug}.md)`);
+    expect(txt).not.toContain("lore-of-toons");
   });
 
   it("gives the email and the profile links", () => {

@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 // the built server's answers, so they run once, in Chromium.
 test.skip(({ browserName }) => browserName !== "chromium", "server answers, one browser is enough");
 
-const PAGES = ["/", "/plain", "/work/days-of-poker", "/work/lore-of-toons"];
+const PAGES = ["/", "/plain", "/work/days-of-poker", "/work/ree-studio"];
 
 test("each page has its own title, description, canonical URL and Markdown copy", async ({ request }) => {
   const seen = new Set<string>();

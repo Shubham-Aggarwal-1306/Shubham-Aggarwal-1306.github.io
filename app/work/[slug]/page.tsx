@@ -8,7 +8,7 @@ import { notFound } from "next/navigation";
 import PageShell from "@/components/page/PageShell";
 import SiteNav from "@/components/SiteNav";
 import { PAGE_SOUND } from "@/lib/sound";
-import { PROFILE, PROJECTS } from "@/content";
+import { CONTACT, PROFILE, PROJECTS } from "@/content";
 import { projectHref, projectPage } from "@/content/projectPage";
 import { isArtKey } from "@/components/world/art";
 import { PERSON, SITE_URL } from "@/lib/site";
@@ -263,6 +263,7 @@ export default async function ProjectPage({ params }: Params) {
             </Link>
             <div className="pg-foot">
               <span>© 2026 {PROFILE.name}</span>
+              <span>{CONTACT.credit}</span>
               <Link className="sa-link" href="/">
                 Back to the rooftop ↑
               </Link>

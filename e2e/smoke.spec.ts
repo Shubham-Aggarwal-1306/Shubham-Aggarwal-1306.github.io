@@ -6,7 +6,7 @@ const PAGES = [
   { path: "/", heading: /Shubham/ },
   { path: "/plain", heading: /Shubham/ },
   { path: "/work/days-of-poker", heading: /Days of Poker/ },
-  { path: "/work/lore-of-toons", heading: /Lore of Toons/ },
+  { path: "/work/ree-studio", heading: /REE Studio/ },
 ];
 
 for (const page of PAGES) {

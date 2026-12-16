@@ -11,20 +11,20 @@ describe("storm curtain", () => {
     expect(s.veil(0)).toBe(0);
   });
 
-  it("holds 0.6 s and is clear by 1.8 s on a first visit", () => {
+  it("holds 0.3 s and is clear by 1.2 s on a first visit", () => {
     const s = createStorm(false);
-    expect(s.phase(0.59)).toBe("cover");
-    expect(s.sweep(0.59)).toBe(1);
-    expect(doneAt(s)).toBeCloseTo(1.8);
-    expect(s.phase(1.8)).toBe("done");
-    expect(s.sweep(1.8)).toBe(2);
+    expect(s.phase(0.29)).toBe("cover");
+    expect(s.sweep(0.29)).toBe(1);
+    expect(doneAt(s)).toBeCloseTo(1.2);
+    expect(s.phase(1.2)).toBe("done");
+    expect(s.sweep(1.2)).toBe(2);
   });
 
-  it("is shorter on a return visit: 0.2 s then clear by 1 s", () => {
+  it("is shorter on a return visit: 0.1 s then clear by 0.7 s", () => {
     const s = createStorm(true);
-    expect(s.go).toBeCloseTo(0.2);
-    expect(doneAt(s)).toBeCloseTo(1.0);
-    expect(s.phase(1)).toBe("done");
+    expect(s.go).toBeCloseTo(0.1);
+    expect(doneAt(s)).toBeCloseTo(0.7);
+    expect(s.phase(0.7)).toBe("done");
   });
 
   it("lets the words in before the storm has fully gone", () => {
@@ -45,16 +45,16 @@ describe("storm curtain", () => {
 
   it("keeps its place when skipped mid-pass, so nothing jumps", () => {
     const s = createStorm(false);
-    const before = s.sweep(1.2);
-    s.skip(1.2);
-    expect(s.sweep(1.2)).toBeCloseTo(before);
-    expect(doneAt(s)).toBeLessThanOrEqual(1.2 + STORM.skip + 1e-9);
+    const before = s.sweep(0.8);
+    s.skip(0.8);
+    expect(s.sweep(0.8)).toBeCloseTo(before);
+    expect(doneAt(s)).toBeLessThanOrEqual(0.8 + STORM.skip + 1e-9);
   });
 
   it("ignores a skip after it has passed, and a second skip", () => {
     const s = createStorm(false);
     s.skip(5);
-    expect(doneAt(s)).toBeCloseTo(1.8);
+    expect(doneAt(s)).toBeCloseTo(1.2);
     const t = createStorm(false);
     t.skip(0.1);
     const end = doneAt(t);

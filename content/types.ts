@@ -42,6 +42,8 @@ type ProjectBase = {
   image?: { src: string; alt: string };
   note?: ProductionNote;
   proof: Link[];
+  /** Kept in the facts but off every list and page until it has something to show. */
+  hidden?: boolean;
 };
 
 /** Client and company work: role, dates, team and stack are required. */
