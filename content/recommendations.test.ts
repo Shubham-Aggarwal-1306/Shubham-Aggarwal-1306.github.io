@@ -18,7 +18,8 @@ describe("recommendations", () => {
 describe("writing", () => {
   it("lists only posts with a page to open", () => {
     expect(LIVE_WRITING.every((p) => p.href)).toBe(true);
-    expect(LIVE_WRITING.map((p) => p.title)).not.toContain("How the radio works");
+    // the radio's own page went live with the AI radio (step F), so it lists first
+    expect(LIVE_WRITING[0]).toMatchObject({ title: "How the radio works", href: "/how-the-radio-works" });
     expect(LIVE_WRITING).toHaveLength(WRITING.filter((p) => p.href).length);
   });
 });

@@ -48,5 +48,8 @@ test("jobs carry proof and each post links to its page", async ({ page }) => {
   for (const w of LIVE_WRITING) {
     await expect(writing.getByRole("link", { name: new RegExp(w.title.slice(0, 20)) })).toHaveAttribute("href", w.href!);
   }
-  await expect(writing).not.toContainText("How the radio works");
+  // the radio's own page lists first and opens on this site, not in a new tab
+  const radio = writing.getByRole("link", { name: /How the radio works/ });
+  await expect(radio).toHaveAttribute("href", "/how-the-radio-works");
+  await expect(radio).not.toHaveAttribute("target", "_blank");
 });

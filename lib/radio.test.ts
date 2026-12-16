@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OFF_BAND, OFF_TOPIC, RADIO, STATIONS, createRadio, match, norm } from "./radio";
+import { OFF_BAND, OFF_TOPIC, RADIO, STATIONS, createRadio as create, match, norm, type Fetcher } from "./radio";
+
+/** A radio whose server answers live with a fixed line, unless a test gives another. */
+const live: Fetcher = async (q) => ({ a: `live: ${q}`, src: "live" });
+const createRadio = (f: Fetcher = live) => create(f);
+const flush = () => vi.advanceTimersByTimeAsync(0);
 
 describe("radio stations", () => {
   it("has six presets in dial order", () => {
@@ -57,49 +62,86 @@ describe("radio state", () => {
     expect(s.log[0].q).toBe(false);
     expect(s.st).toBe(0);
     expect(s.tx).toBe(false);
+    expect(s.rx).toBe(false);
   });
 
-  it("a preset logs the question and its saved answer, and transmits briefly", () => {
-    const r = createRadio();
+  it("a preset answers at once from this page, shown as from the log, and transmits briefly", () => {
+    const f = vi.fn(live);
+    const r = createRadio(f);
     r.tune(1);
     let s = r.get();
     expect(s.st).toBe(1);
     expect(s.log.at(-2)).toMatchObject({ q: true, t: "› skills" });
-    expect(s.log.at(-1)).toMatchObject({ q: false, t: STATIONS[1].answer, src: "saved" });
+    expect(s.log.at(-1)).toMatchObject({ q: false, t: STATIONS[1].answer, src: "log" });
     expect(s.tx).toBe(true);
+    expect(s.rx).toBe(false);
+    expect(f).not.toHaveBeenCalled();
     vi.advanceTimersByTime(RADIO.txMs);
     s = r.get();
     expect(s.tx).toBe(false);
   });
 
-  it("asks what was typed, then clears the input", () => {
-    const r = createRadio();
+  it("sends what was typed, receives, then shows the answer and where it came from", async () => {
+    const f = vi.fn(live);
+    const r = createRadio(f);
     r.type("where did you study");
     expect(r.get().q).toBe("where did you study");
     r.send();
-    const s = r.get();
+    let s = r.get();
     expect(s.q).toBe("");
     expect(s.st).toBe(4);
-    expect(s.log.at(-1)?.t).toBe(STATIONS[4].answer);
+    expect(s.rx).toBe(true);
+    expect(s.tx).toBe(true);
+    expect(s.log.at(-1)).toMatchObject({ q: true, t: "› where did you study" });
+    expect(f).toHaveBeenCalledWith("where did you study");
+    await flush();
+    s = r.get();
+    expect(s.rx).toBe(false);
+    expect(s.log.at(-1)).toMatchObject({ q: false, t: "live: where did you study", src: "live" });
+    vi.advanceTimersByTime(RADIO.txMs);
+    expect(r.get().tx).toBe(false);
   });
 
-  it("asks again for an empty question, without logging it", () => {
-    const r = createRadio();
+  it("locks the TX line while it receives", async () => {
+    let answer!: (v: { a: string; src: "log" }) => void;
+    const r = createRadio(() => new Promise((res) => (answer = res)));
+    r.ask("what is your stack");
+    r.type("another");
+    r.ask("another question");
+    r.tune(2);
+    expect(r.get().q).toBe("");
+    expect(r.get().log.filter((l) => l.q)).toHaveLength(1);
+    answer({ a: "From the log.", src: "log" });
+    await flush();
+    expect(r.get().log.at(-1)).toMatchObject({ t: "From the log.", src: "log" });
+    r.type("now it types");
+    expect(r.get().q).toBe("now it types");
+  });
+
+  it.each([
+    ["the server fails", () => Promise.reject(new Error("down"))],
+    ["the fetch throws at once", () => {
+      throw new Error("no fetch");
+    }],
+  ])("gives the saved answer, offline, when %s", async (_, f) => {
+    const r = createRadio(f as Fetcher);
+    r.ask("What's your tech stack?");
+    await flush();
+    expect(r.get().rx).toBe(false);
+    expect(r.get().log.at(-1)).toMatchObject({ t: STATIONS[1].answer, src: "offline" });
+  });
+
+  it("asks again for an empty question, without logging or sending it", () => {
+    const f = vi.fn(live);
+    const r = createRadio(f);
     const before = r.get().log.length;
     r.type("   ");
     r.send();
     expect(r.get().err).toBe(true);
     expect(r.get().log).toHaveLength(before);
+    expect(f).not.toHaveBeenCalled();
     r.type("now");
     expect(r.get().err).toBe(false);
-  });
-
-  it("marks a repeat question as from the log", () => {
-    const r = createRadio();
-    r.ask("What is your stack?");
-    expect(r.get().log.at(-1)?.src).toBe("saved");
-    r.ask("what is your stack");
-    expect(r.get().log.at(-1)?.src).toBe("log");
   });
 
   it("keeps the last few lines only", () => {
@@ -108,12 +150,13 @@ describe("radio state", () => {
     expect(r.get().log.length).toBeLessThanOrEqual(RADIO.keep);
   });
 
-  it("the tune knob steps to the next station, and wraps", () => {
+  it("the tune knob steps to the next station, and wraps", async () => {
     const r = createRadio();
     r.tune(5);
     r.next();
     expect(r.get().st).toBe(0);
     r.ask("weather");
+    await flush();
     expect(r.get().st).toBe(OFF_BAND);
     r.next();
     expect(r.get().st).toBe(0);
@@ -129,5 +172,32 @@ describe("radio state", () => {
     r.tune(3);
     expect(seen.length).toBe(2);
     expect(seen[1]).toBeGreaterThan(seen[0]);
+  });
+});
+
+describe("asking the server", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const reply = (body: unknown, status = 200) =>
+    vi.fn(async () => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } }));
+
+  it("posts the question as JSON to /api/radio", async () => {
+    const f = reply({ a: "Hello.", src: "live" });
+    vi.stubGlobal("fetch", f);
+    const { askServer } = await import("./radio");
+    await expect(askServer("hi there")).resolves.toEqual({ a: "Hello.", src: "live" });
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("/api/radio");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(String(init.body))).toEqual({ q: "hi there" });
+  });
+
+  it.each([
+    ["an error status", { error: "no" }, 429],
+    ["no answer", { src: "live" }, 200],
+    ["an unknown source", { a: "x", src: "elsewhere" }, 200],
+  ])("fails on %s, so the radio falls back", async (_, body, status) => {
+    vi.stubGlobal("fetch", reply(body, status));
+    const { askServer } = await import("./radio");
+    await expect(askServer("hi there")).rejects.toThrow();
   });
 });

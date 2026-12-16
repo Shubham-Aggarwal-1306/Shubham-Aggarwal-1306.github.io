@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CONTACT, FLAGS, JOBS, LIVE_WRITING, PROJECTS, RECOMMENDATIONS } from "@/content";
-import { homeMarkdown, llmsTxt, markdownFor, projectMarkdown } from "./markdown";
+import { homeMarkdown, llmsTxt, markdownFor, projectMarkdown, radioMarkdown } from "./markdown";
+import { RADIO_PAGE } from "@/content/radioPage";
 
 const BASE = "https://example.test";
 const project = (slug: string) => {
@@ -62,8 +63,29 @@ describe("homeMarkdown", () => {
   });
 
   it("lists only writing with a live page", () => {
-    for (const w of LIVE_WRITING) expect(md).toContain(`[${w.title}](${w.href})`);
-    expect(md).not.toContain("How the radio works");
+    for (const w of LIVE_WRITING) {
+      const to = w.href!.startsWith("/") ? `${BASE}${w.href}.md` : w.href;
+      expect(md).toContain(`[${w.title}](${to})`);
+    }
+  });
+});
+
+describe("radioMarkdown", () => {
+  const md = radioMarkdown(BASE);
+  it("has the page's sections, the set line and the privacy line", () => {
+    expect(md.startsWith("# How the radio works\n\n> The radio in the hut")).toBe(true);
+    for (const h of ["What happens when you ask", "The pieces", "What it won’t do", "What it costs", "Privacy"]) {
+      expect(md).toContain(`## ${h}`);
+    }
+    expect(md).toContain(`> ${RADIO_PAGE.setLine}`);
+    expect(md).toContain(RADIO_PAGE.privacy);
+  });
+  it("is served for the page's path and listed in llms.txt", () => {
+    expect(markdownFor(BASE, "/how-the-radio-works")).toBe(md);
+    expect(llmsTxt(BASE)).toContain(`(${BASE}/how-the-radio-works.md)`);
+  });
+  it("claims no workspace spend cap and shows no placeholder numbers", () => {
+    expect(md).not.toMatch(/\$5|workspace|\[x/);
   });
 });
 

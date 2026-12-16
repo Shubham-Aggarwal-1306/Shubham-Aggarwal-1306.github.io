@@ -114,10 +114,14 @@ type Copy = {
   keyLab: Part;
 };
 
+// The answer states from the radio states board: live is green, the log grey, offline amber
 const TAGS: Record<string, [string, string]> = {
-  saved: ["SAVED ANSWER · from this page", "#5f8c6e"],
-  log: ["FROM THE LOG · asked before", "#5f8c6e"],
+  live: ["LIVE · WRITTEN JUST NOW", "#4ade80"],
+  log: ["FROM THE LOG · ASKED BEFORE", "#8a9a90"],
+  offline: ["OFFLINE · SAVED ANSWER", "#ffa733"],
 };
+/** A live answer types itself out at this many characters a second. */
+const TYPE_CPS = 90;
 
 const mk = (w: number, h: number) => {
   const c = document.createElement("canvas");
@@ -464,7 +468,10 @@ export function createRadioKit(
     return out;
   };
 
-  const st0: RadioState = { q: "", log: [], err: false, st: 0, tx: false, v: -1 };
+  const st0: RadioState = { q: "", log: [], err: false, st: 0, tx: false, rx: false, v: -1 };
+  // when each live answer first showed, so it can type itself out
+  const born = new Map<number, number>();
+  let typing = false;
   let t = 0;
   let dirty = true;
   let cur = -1;
@@ -497,7 +504,10 @@ export function createRadioKit(
     x.font = `500 ${fs * 0.72}px ${FONT}`;
     x.fillStyle = "#3f7a55";
     // the heading shortens rather than running off the screen
-    const head = ["RX · answers from this page only", "RX · from this page", "RX"].find((c) => x.measureText(c).width <= w - pad * 2) ?? "RX";
+    const dots = ".".repeat(1 + (Math.floor(t * 3) % 3));
+    const heads = s.rx ? [`RX · receiving ${dots}`, `RX ${dots}`] : ["RX · answers from this page only", "RX · from this page", "RX"];
+    const head = heads.find((c) => x.measureText(c).width <= w - pad * 2) ?? "RX";
+    if (s.rx) dirty = true;
     x.fillText(head, pad, pad * 0.75);
     // the TX line
     const txH = fs * 2.3;
@@ -522,7 +532,11 @@ export function createRadioKit(
     x.font = `500 ${fs}px ${FONT}`;
     let shown = s.q || "";
     let col = "#e6ffee";
-    if (s.tx) {
+    if (s.rx) {
+      shown = `receiving ${"▮▮▮▮".slice(0, 1 + (Math.floor(t * 8) % 4))}`;
+      col = "#86efac";
+      dirty = true;
+    } else if (s.tx) {
       shown = `transmitting ${"▮▮▮▮".slice(0, 1 + (Math.floor(t * 8) % 4))}`;
       col = "#86efac";
       dirty = true;
@@ -557,10 +571,20 @@ export function createRadioKit(
     const bottom = txY - fs * 0.7;
     type Row = { ln?: string; q?: boolean; tag?: [string, string]; gap?: boolean };
     const rows: Row[] = [];
+    typing = false;
     s.log.forEach((m) => {
       x.font = `500 ${fs}px ${FONT}`;
       if (!m.q && m.src && TAGS[m.src]) rows.push({ tag: TAGS[m.src] });
-      wrap(x, m.t, maxW).forEach((ln) => rows.push({ ln, q: m.q }));
+      let txt = m.t;
+      if (m.src === "live") {
+        if (!born.has(m.n)) born.set(m.n, t);
+        const k = Math.floor((t - (born.get(m.n) ?? t)) * TYPE_CPS);
+        if (k < txt.length) {
+          txt = txt.slice(0, k);
+          typing = true;
+        }
+      }
+      wrap(x, txt, maxW).forEach((ln) => rows.push({ ln, q: m.q }));
       if (!m.q) rows.push({ gap: true });
     });
     if (rows.length && rows[rows.length - 1].gap) rows.pop();
@@ -588,6 +612,7 @@ export function createRadioKit(
         x.fillRect(Math.random() * w, Math.random() * h, 2 * k, 1.2 * k);
       }
     }
+    if (typing) dirty = true;
     x.fillStyle = "rgba(0,0,0,0.22)";
     for (let yy = 0; yy < h; yy += 3 * k) x.fillRect(0, yy, w, Math.max(1, k * 0.9));
     (sharp.screen.material as THREE.MeshBasicMaterial).map!.needsUpdate = true;
