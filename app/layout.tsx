@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { SITE_URL, PERSON, KNOWS_ABOUT } from "@/lib/site";
+import { SITE_URL, PERSON } from "@/lib/site";
+import { siteLd } from "@/lib/structuredData";
 import { PROFILE } from "@/content";
 import { mono, sans } from "./fonts";
 import "./tokens.css";
@@ -50,30 +51,6 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-const personLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: PERSON.name,
-  jobTitle: PERSON.title,
-  email: `mailto:${PERSON.email}`,
-  url: `${SITE_URL}/`,
-  image: `${SITE_URL}/og.png`,
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Delhi",
-    addressCountry: "IN",
-  },
-  worksFor: {
-    "@type": "Organization",
-    name: "Daffodil Unthinkable Software Corporation",
-  },
-  alumniOf: {
-    "@type": "CollegeOrUniversity",
-    name: "Kurukshetra University",
-  },
-  knowsAbout: KNOWS_ABOUT,
-  sameAs: [PERSON.github, PERSON.linkedin],
-};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -81,7 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteLd()) }}
         />
       </head>
       <body>{children}

@@ -16,6 +16,10 @@ export const PERSON = {
   email: "aggarwalshubham026@gmail.com",
   github: "https://github.com/Shubham-Aggarwal-1306",
   linkedin: "https://www.linkedin.com/in/shubhamaggarwaltech",
+  medium: "https://medium.com/@aggarwalshubham026",
+  x: "https://x.com/shubham34887472",
+  leetcode: "https://leetcode.com/u/aggarwalshubham026",
+  codechef: "https://www.codechef.com/users/s_h_u_b_ham",
   /** Served from public/. Update BOTH this path and the file if it is renamed. */
   resume: "/Shubham_Aggarwal_Resume.pdf",
 } as const;
