@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "tokens": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/tokens.ts",
-    "icons": "python3 scripts/icons.py"
+    "icons": "python3 scripts/icons.py",
+    "indexnow": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
