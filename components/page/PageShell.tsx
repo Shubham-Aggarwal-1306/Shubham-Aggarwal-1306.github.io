@@ -5,6 +5,7 @@
 // in as children, so they are there from the first byte.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { STORM, type StormPhase } from "@/lib/storm";
+import { reducedMotion } from "@/lib/motion";
 import { holdPage } from "@/components/home/hold";
 import type { ArtKey } from "@/components/world/art";
 import ArtScene from "./ArtScene";
@@ -37,8 +38,11 @@ export default function PageShell({ art, nav, children }: Props) {
 
   // the storm: hold the page still and hidden until it has passed
   useEffect(() => {
-    unlock.current = holdPage(skipStorm);
-    failsafe.current = setTimeout(stormEnd, STORM.failsafeMs);
+    // reduced motion: no curtain, so the page is not held and opens at once
+    const still = reducedMotion();
+    unlock.current = still ? null : holdPage(skipStorm);
+    // if the scene never starts, the page still opens
+    failsafe.current = setTimeout(stormEnd, still ? 0 : STORM.failsafeMs);
     return () => stormEnd();
   }, [skipStorm, stormEnd]);
 

@@ -77,3 +77,15 @@ describe("storm curtain", () => {
     expect(STORM.failsafeAfterStartMs).toBeGreaterThanOrEqual(STORM.failsafeMs);
   });
 });
+
+describe("the storm under reduced motion", () => {
+  it("is over at once, first visit or not", () => {
+    for (const visited of [false, true]) {
+      const s = createStorm(visited, true);
+      expect(s.go).toBe(0);
+      expect(s.go + s.pass).toBeLessThan(0.01);
+      expect(s.phase(0.01)).toBe("done");
+      expect(s.sweep(0.01)).toBe(2);
+    }
+  });
+});

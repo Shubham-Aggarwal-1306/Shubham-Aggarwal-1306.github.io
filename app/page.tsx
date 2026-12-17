@@ -45,7 +45,7 @@ const JUMP: JumpItem[] = [
 // Before any script loads, hold the page still under the storm, and open it
 // anyway after 6 seconds if the scripts never arrive. Without scripts at all,
 // the words show straight away.
-const HOLD = `(function(){var h=document.documentElement;h.classList.add("sa-lock");setTimeout(function(){h.classList.remove("sa-lock");var s=document.querySelector(".site.is-storm");if(s)s.classList.remove("is-storm")},6000)})();`;
+const HOLD = `(function(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;var h=document.documentElement;h.classList.add("sa-lock");setTimeout(function(){h.classList.remove("sa-lock");var s=document.querySelector(".site.is-storm");if(s)s.classList.remove("is-storm")},6000)})();`;
 const NO_SCRIPT = ".is-live.is-storm .nav,.is-live.is-storm .home{opacity:1!important;pointer-events:auto!important}.skipi{display:none}.typed .tc,.typed .cw{opacity:1!important;animation:none!important}";
 
 /** "02" and "~/impact" above a section's heading. */

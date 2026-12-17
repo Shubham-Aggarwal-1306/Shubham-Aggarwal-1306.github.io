@@ -1,6 +1,7 @@
 // Landing on a section's words: from a menu link, Jump to, the address bar,
 // or a link on another page that opens home at a section.
 import { consoleLanding, landingTop } from "@/lib/sectionMap";
+import { reducedMotion } from "@/lib/motion";
 
 /** Another page leaves the section here when the hash would not survive. */
 export const LAND_KEY = "sa-land";
@@ -18,7 +19,7 @@ export function land(el: HTMLElement, smooth: boolean) {
     const wr = words.getBoundingClientRect();
     y = landingTop({ top: r.top + sy, height: r.height, wordsTop: wr.top + sy, wordsHeight: wr.height }, vh);
   }
-  window.scrollTo({ top: y, behavior: smooth ? "smooth" : "auto" });
+  window.scrollTo({ top: y, behavior: smooth && !reducedMotion() ? "smooth" : "auto" });
   try {
     window.history.replaceState(null, "", `#${el.id}`);
   } catch {}

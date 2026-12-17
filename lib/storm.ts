@@ -11,6 +11,8 @@
 export const STORM = {
   first: { hold: 0.3, pass: 0.9 },
   back: { hold: 0.1, pass: 0.6 },
+  /** Reduced motion (lib/motion.ts): no curtain, the page is there at once. */
+  still: { hold: 0, pass: 0.001 },
   skip: 0.4,
   /** The words start to come in this far through the pass. */
   clearAt: 0.65,
@@ -41,8 +43,8 @@ export type Storm = {
   veil(t: number): number;
 };
 
-export function createStorm(visited: boolean): Storm {
-  const timing = visited ? STORM.back : STORM.first;
+export function createStorm(visited: boolean, reduced = false): Storm {
+  const timing = reduced ? STORM.still : visited ? STORM.back : STORM.first;
   let go: number = timing.hold;
   let pass: number = timing.pass;
   let skipped = false;
