@@ -3,13 +3,14 @@
 // His words (Dec 15 2026): "strom animation should cover the screen width
 // including the header and the main screen should come after that". With fix 1
 // from the comparison ("All but fix 11"), the work is reachable in about two
-// seconds: first visit holds 0.6 s and clears in 1.2 s, a return visit holds
-// 0.2 s and clears in 0.8 s, and any scroll, swipe, key, tap or Skip intro
-// clears it in 0.4 s from wherever it is.
+// seconds. Shortened again on Dec 16 2026 from the Awwwards review ("Open it
+// with all four"): a first visit holds 0.3 s and clears in 0.9 s, a return
+// visit holds 0.1 s and clears in 0.6 s, and any scroll, swipe, key, tap or
+// Skip intro clears it in 0.4 s from wherever it is.
 
 export const STORM = {
-  first: { hold: 0.6, pass: 1.2 },
-  back: { hold: 0.2, pass: 0.8 },
+  first: { hold: 0.3, pass: 0.9 },
+  back: { hold: 0.1, pass: 0.6 },
   /** Reduced motion (lib/motion.ts): no curtain, the page is there at once. */
   still: { hold: 0, pass: 0.001 },
   skip: 0.4,

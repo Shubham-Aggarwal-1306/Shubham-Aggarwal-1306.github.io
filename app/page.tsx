@@ -18,6 +18,7 @@ import {
   LIVE_WRITING,
   PROFILE,
   PROJECTS,
+  homePoints,
   SKILLS,
   STATS,
   mailto,
@@ -182,7 +183,7 @@ export default function Home() {
                       {j.role} · {j.place}
                     </p>
                     <ul>
-                      {j.points.map((p) => (
+                      {homePoints(j).map((p) => (
                         <li key={p}>{p}</li>
                       ))}
                     </ul>
@@ -410,6 +411,7 @@ export default function Home() {
           </div>
           <div className="foot-row">
             <span>{CONTACT.footer}</span>
+            <span>{CONTACT.credit}</span>
             <Link className="sa-link" href="/plain">
               Plain view
             </Link>

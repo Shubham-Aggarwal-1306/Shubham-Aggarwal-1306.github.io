@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { PROJECTS, LORE_OF_TOONS_PLAIN } from "@/content";
+import { ALL_PROJECTS, LORE_OF_TOONS_PLAIN } from "@/content";
 import { plainLine } from "./PlainView";
 
 const project = (slug: string) => {
-  const p = PROJECTS.find((x) => x.slug === slug);
+  const p = ALL_PROJECTS.find((x) => x.slug === slug);
   if (!p) throw new Error(slug);
   return p;
 };

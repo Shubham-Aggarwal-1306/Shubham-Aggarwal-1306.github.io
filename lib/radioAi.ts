@@ -9,7 +9,7 @@
 // history, an answer log on Upstash, per-visitor and site limits, a kill
 // switch, and the saved answers whenever anything fails.
 import { createHash } from "node:crypto";
-import { PROJECTS } from "@/content";
+import { ALL_PROJECTS } from "@/content";
 import { homeMarkdown, projectMarkdown } from "@/lib/markdown";
 import { match, OFF_TOPIC } from "@/lib/radio";
 
@@ -24,7 +24,7 @@ const CANON = "https://shubham-aggarwal.tech";
 
 /** Every fact the site shows, home page first, then each project page. */
 export function factsText(): string {
-  return [homeMarkdown(CANON), ...PROJECTS.map((p) => projectMarkdown(CANON, p))].join("\n\n---\n\n");
+  return [homeMarkdown(CANON), ...ALL_PROJECTS.map((p) => projectMarkdown(CANON, p))].join("\n\n---\n\n");
 }
 
 export const RULES = [

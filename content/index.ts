@@ -35,6 +35,8 @@ export const CONTACT = {
   ] satisfies Link[],
   signOff: "Thanks for walking down to the sea.",
   footer: "© 2026 Shubham Aggarwal",
+  /** So the credit is plain to anyone judging the site (Awwwards fix, Dec 16 2026). */
+  credit: "Design and code by Shubham Aggarwal",
 } as const;
 
 export const mailto = () =>
@@ -127,8 +129,11 @@ export const JOBS: Job[] = [
   },
 ];
 
+/** The home walk shows the first two points of each job; the Markdown copies keep them all. */
+export const homePoints = (j: Job) => j.points.slice(0, 2);
+
 /** In the order the harbour shows them. */
-export const PROJECTS: Project[] = [
+export const ALL_PROJECTS: Project[] = [
   {
     type: "engineering",
     slug: "days-of-poker",
@@ -344,6 +349,7 @@ export const PROJECTS: Project[] = [
     type: "design-and-code",
     slug: "lore-of-toons",
     name: "Lore of Toons",
+    hidden: true,
     kind: "AI · design and code",
     status: "In progress",
     host: "Not live yet",
@@ -358,6 +364,11 @@ export const PROJECTS: Project[] = [
     proof: [],
   },
 ];
+
+// What the site lists and gives a page. Lore of Toons stays in the facts, and
+// in what the radio knows, but is hidden until it has something to show (his
+// pick from the Awwwards review, Dec 16 2026: "Open it with all four").
+export const PROJECTS: Project[] = ALL_PROJECTS.filter((p) => !p.hidden);
 
 /** The longer Lore of Toons line in the plain view. */
 export const LORE_OF_TOONS_PLAIN =
