@@ -621,4 +621,8 @@ html.sa-lock,html.sa-lock body{overflow:hidden!important;overscroll-behavior:non
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
   .is-live .rv,.is-live .pj-art{animation:none!important;opacity:1!important;transform:none!important}
+  .is-live .typed .tc,.is-live .typed .cw{opacity:1!important;animation:none!important}
+  .is-live .typed .tc::after{animation:none!important}
+  .is-live.is-storm .nav,.is-live.is-storm .home{opacity:1!important;pointer-events:auto!important}
+  .is-live.is-storm .hero .col,.is-live.is-storm .hero .meta,.is-live.is-storm .pg-hero .shell{transform:none!important}
 }
