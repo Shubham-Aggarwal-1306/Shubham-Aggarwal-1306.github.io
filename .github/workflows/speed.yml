@@ -2,7 +2,8 @@ name: Speed
 
 # Lighthouse on a phone profile (slow 4G, mid-range CPU) against a production
 # build of this branch. It only reports: scores and timings go to the job
-# summary and the full reports are kept as an artifact.
+# summary and the checks list (as notices), and the full reports are kept
+# as an artifact.
 on:
   pull_request:
   push:
@@ -45,7 +46,9 @@ jobs:
           done
       - name: Summary
         if: always()
-        run: node scripts/lighthouseSummary.mjs lighthouse >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          node scripts/lighthouseSummary.mjs lighthouse >> "$GITHUB_STEP_SUMMARY"
+          node scripts/lighthouseSummary.mjs lighthouse --notes
       - if: always()
         uses: actions/upload-artifact@v4
         with:
