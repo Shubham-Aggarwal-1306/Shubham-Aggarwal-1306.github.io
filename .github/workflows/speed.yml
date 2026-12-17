@@ -1,0 +1,54 @@
+name: Speed
+
+# Lighthouse on a phone profile (slow 4G, mid-range CPU) against a production
+# build of this branch. It only reports: scores and timings go to the job
+# summary and the full reports are kept as an artifact.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: speed-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Start the site
+        run: |
+          npm start -- -p 3000 > /tmp/next.log 2>&1 &
+          npx --yes wait-on@8 -t 60000 http://localhost:3000/
+      - name: Run Lighthouse (phone)
+        run: |
+          mkdir -p lighthouse
+          for path in / /work/days-of-poker /plain; do
+            name=$(echo "$path" | sed 's#^/$#home#; s#^/##; s#/#-#g')
+            for run in 1 2; do
+              npx --yes lighthouse@12 "http://localhost:3000$path" \
+                --quiet --output=json --output-path="lighthouse/$name-$run.json" \
+                --only-categories=performance,accessibility,best-practices,seo \
+                --chrome-flags="--headless=new --no-sandbox" || true
+            done
+          done
+      - name: Summary
+        if: always()
+        run: node scripts/lighthouseSummary.mjs lighthouse >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: lighthouse
+          retention-days: 14
