@@ -5,6 +5,7 @@
 // as the visitor scrolls, holding a shot while each section is read.
 import { useEffect, useRef } from "react";
 import { createStorm, STORM, type StormPhase } from "@/lib/storm";
+import { calmTime, follow, reducedMotion } from "@/lib/motion";
 import { coverFrom } from "@/lib/sound";
 import { scene } from "@/components/sound/soundStore";
 import { pageProgress, pageShot, type ShotSection } from "@/lib/pageShot";
@@ -51,7 +52,8 @@ export default function ArtWorld({ art, onPhase, onNoGl, control, root }: Props)
     let raf = 0;
     let engine: ArtEngine | null = null;
 
-    const storm = createStorm(read(STORM.visitedKey) === "1");
+    const still = reducedMotion();
+    const storm = createStorm(read(STORM.visitedKey) === "1", still);
     const told = new Set<StormPhase>();
     const tell = (ph: StormPhase) => {
       if (told.has(ph)) return;
@@ -108,9 +110,9 @@ export default function ArtWorld({ art, onPhase, onNoGl, control, root }: Props)
         const vh = window.innerHeight;
         const at = pageShot(st.secs, window.scrollY, vh);
         const q = pageProgress(window.scrollY, document.documentElement.scrollHeight, vh);
-        st.q += (q - st.q) * Math.min(1, dt * 2);
-        st.s += (at.shot - st.s) * Math.min(1, dt * 2.4);
-        st.dim += (at.dim - st.dim) * Math.min(1, dt * 3);
+        st.q += (q - st.q) * follow(2, dt, still);
+        st.s += (at.shot - st.s) * follow(2.4, dt, still);
+        st.dim += (at.dim - st.dim) * follow(3, dt, still);
 
         const t = (now - t0) / 1000;
         const gone = storm.go + storm.pass;
@@ -121,7 +123,7 @@ export default function ArtWorld({ art, onPhase, onNoGl, control, root }: Props)
         root.current?.style.setProperty("--veil", storm.veil(t).toFixed(3));
         // the piece keeps its full detail unless the first seconds ran slow
         if (ph === "done" && frames(dt, t - gone) === "slow") st.slow = true;
-        E.frame({ t: now / 1000, q: st.q, shot: st.s, sweep: storm.sweep(t), rain: t < gone ? 0.4 : 0, dim: st.dim });
+        E.frame({ t: calmTime(now / 1000, still), q: st.q, shot: st.s, sweep: storm.sweep(t), rain: t < gone && !still ? 0.4 : 0, dim: st.dim });
       };
       tell("cover");
       raf = requestAnimationFrame(loop);

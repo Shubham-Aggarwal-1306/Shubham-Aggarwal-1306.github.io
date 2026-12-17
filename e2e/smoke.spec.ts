@@ -43,3 +43,19 @@ test("an unknown address answers 404 with a way back", async ({ page: tab }) => 
   await expect(tab.getByText("/no-such-page")).toBeVisible();
   await expect(tab.getByRole("link", { name: "Back to the rooftop" })).toHaveAttribute("href", "/");
 });
+
+// Visitors who turn on "reduce motion" get no storm curtain: the words are
+// there at once and the page scrolls straight away.
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  for (const path of ["/", "/work/days-of-poker"]) {
+    test(`${path} opens with no curtain`, async ({ page: tab }) => {
+      await tab.goto(path);
+      await expect(tab.locator(".site")).not.toHaveClass(/is-storm/, { timeout: 1500 });
+      await expect(tab.locator(".lede").first()).toHaveCSS("opacity", "1");
+      await tab.mouse.wheel(0, 600);
+      await expect.poll(() => tab.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    });
+  }
+});

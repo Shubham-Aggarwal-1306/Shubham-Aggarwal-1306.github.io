@@ -50,7 +50,10 @@ const ext = { target: "_blank", rel: "noopener" } as const;
 
 // Before any script loads, hold the page still under the storm, and open it
 // anyway after 6 seconds if the scripts never arrive.
-const HOLD = `(function(){var h=document.documentElement;h.classList.add("sa-lock");setTimeout(function(){h.classList.remove("sa-lock");var s=document.querySelector(".site.is-storm");if(s)s.classList.remove("is-storm")},6000)})();`;
+/** The WebP copy of a preview JPEG, made beside it in public/previews. */
+const webp = (src: string, size = "") => src.replace(/\.jpg$/, `${size}.webp`);
+
+const HOLD = `(function(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;var h=document.documentElement;h.classList.add("sa-lock");setTimeout(function(){h.classList.remove("sa-lock");var s=document.querySelector(".site.is-storm");if(s)s.classList.remove("is-storm")},6000)})();`;
 const NO_SCRIPT = ".is-live.is-storm .nav,.is-live.is-storm .home{opacity:1!important;pointer-events:auto!important}.skipi{display:none}";
 
 export default async function ProjectPage({ params }: Params) {
@@ -200,8 +203,16 @@ export default async function ProjectPage({ params }: Params) {
                     <span>{p.host}</span>
                     <span>{p.status}</span>
                   </div>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.image.src} alt={p.image.alt} loading="lazy" decoding="async" />
+                  {/* WebP beside each JPEG (public/previews), a small one for phones */}
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcSet={`${webp(p.image.src, "-720")} 720w, ${webp(p.image.src)} 1400w`}
+                      sizes="(max-width: 760px) 100vw, 1168px"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.image.src} alt={p.image.alt} loading="lazy" decoding="async" />
+                  </picture>
                 </figure>
               </div>
             </div>
