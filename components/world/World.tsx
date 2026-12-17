@@ -12,6 +12,7 @@ import { createEngine, type Engine } from "./engine";
 import { visibleBand } from "@/lib/radioFrame";
 import { coverFrom } from "@/lib/sound";
 import { scene } from "@/components/sound/soundStore";
+import { calmTime, follow, reducedMotion } from "@/lib/motion";
 
 export type StormControl = { skip(): void };
 
@@ -73,7 +74,8 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
     let offRadio: (() => void) | undefined;
     let offPointer: (() => void) | undefined;
 
-    const storm = createStorm(read(STORM.visitedKey) === "1");
+    const still = reducedMotion();
+    const storm = createStorm(read(STORM.visitedKey) === "1", still);
     const told = new Set<StormPhase>();
     const tell = (ph: StormPhase) => {
       if (told.has(ph)) return;
@@ -248,9 +250,10 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
           if (shot) ({ c, zoom, dim } = shot);
         }
         c = Math.max(0, Math.min(E.last, c));
-        st.c += (c - st.c) * Math.min(1, dt * 2.4);
-        st.zoom += (zoom - st.zoom) * Math.min(1, dt * 3.2);
-        st.dim += (dim - st.dim) * Math.min(1, dt * 3.2);
+        // under reduced motion the camera goes straight to where the scroll puts it
+        st.c += (c - st.c) * follow(2.4, dt, still);
+        st.zoom += (zoom - st.zoom) * follow(3.2, dt, still);
+        st.dim += (dim - st.dim) * follow(3.2, dt, still);
         // which of the hidden radio's controls has the keyboard: the 3D set lights it
         const ae = document.activeElement as HTMLElement | null;
         R.focus.preset = ae?.hasAttribute("data-preset") ? Number(ae.getAttribute("data-preset")) : -1;
@@ -295,10 +298,10 @@ export default function World({ intro, onPhase, onLowPower, control, root }: Pro
           if (low) cb.current.onLowPower(low);
         }
         E.frame({
-          t: now / 1000,
+          t: calmTime(now / 1000, still),
           ch: st.c,
           sweep,
-          rain: rain * (1 - st.zoom),
+          rain: still ? 0 : rain * (1 - st.zoom),
           dim: st.dim,
           zoom: st.zoom,
           radio: ease((st.zoom - 0.6) / 0.3),

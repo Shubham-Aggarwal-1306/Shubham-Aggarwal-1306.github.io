@@ -614,3 +614,11 @@ html.sa-lock,html.sa-lock body{overflow:hidden!important;overscroll-behavior:non
 .radio-note{margin:14px 0 0;font-size:13px;line-height:20px;color:#8a9a90;max-width:44em}
 @media (max-width:900px){.rw{padding-top:120px}.rw-flow{grid-template-columns:1fr 1fr}.rw-flow>li{border-bottom:1px solid #2a2a2a}.rw-flow>li::after{display:none}.rw-facts{grid-template-columns:1fr}.rw-nums{grid-template-columns:1fr 1fr}.rw-nums b{font-size:32px}}
 @media (max-width:560px){.rw-flow{grid-template-columns:1fr}.rw-flow>li{border-right:0}}
+
+/* Reduced motion, for visitors who turned it on in their system settings:
+   every animation and transition ends at once, so the words are simply there.
+   The 3D scenes calm down in lib/motion.ts. */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+  .is-live .rv,.is-live .pj-art{animation:none!important;opacity:1!important;transform:none!important}
+}

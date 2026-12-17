@@ -7,6 +7,7 @@
 // the first byte (fix 6, his pick Dec 15 2026).
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { STORM, type StormPhase } from "@/lib/storm";
+import { reducedMotion } from "@/lib/motion";
 import { LIGHT, shouldShowLight, type LowPowerReason } from "@/lib/lightSwitch";
 import Scene from "./Scene";
 import SoundDirector from "@/components/sound/SoundDirector";
@@ -67,9 +68,11 @@ export default function HomeShell({ children, nav, plain, jump }: Props) {
 
   // ---- the storm: hold the page still and hidden until it has passed ----
   useEffect(() => {
-    unlock.current = holdPage(skipStorm);
+    // reduced motion: no curtain, so the page is not held and opens at once
+    const still = reducedMotion();
+    unlock.current = still ? null : holdPage(skipStorm);
     // if the scene never starts, the page still opens
-    failsafe.current = setTimeout(stormEnd, STORM.failsafeMs);
+    failsafe.current = setTimeout(stormEnd, still ? 0 : STORM.failsafeMs);
     // a section asked for by a link is landed on once the storm has passed
     const id = wanted();
     let stopSettle: (() => void) | undefined;

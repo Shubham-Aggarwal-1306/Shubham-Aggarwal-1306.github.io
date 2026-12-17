@@ -3,6 +3,7 @@
 // passed, with a little rain. Shown behind "Lost at sea" (canvas Lost board).
 import { useEffect, useRef } from "react";
 import { createEngine, type Engine } from "@/components/world/engine";
+import { calmTime, reducedMotion } from "@/lib/motion";
 
 export default function LostWorld() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -13,6 +14,7 @@ export default function LostWorld() {
     let raf = 0;
     let engine: Engine | null = null;
     const t0 = performance.now();
+    const still = reducedMotion();
 
     const loop = () => {
       raf = requestAnimationFrame(loop);
@@ -22,7 +24,7 @@ export default function LostWorld() {
       const h = el.clientHeight;
       if (!w || !h) return;
       E.size(w, h, Math.min(window.devicePixelRatio || 1, w < 700 ? 1.25 : 2));
-      E.frame({ t: (performance.now() - t0) / 1000, ch: 9, sweep: 1.8, rain: 0.25, dim: 0, zoom: 0, radio: 0 });
+      E.frame({ t: calmTime((performance.now() - t0) / 1000, still), ch: 9, sweep: 1.8, rain: still ? 0 : 0.25, dim: 0, zoom: 0, radio: 0 });
     };
     const start = (font: string) => {
       if (!alive) return;
